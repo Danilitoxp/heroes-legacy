@@ -1,5 +1,5 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic} from './icons.js?v=20261227g';import {RARC,ELEMS} from './heroes.js?v=20261227g';import {thumb,want,THREE,E} from './engine.js?v=20261227g';
+import {ic} from './icons.js?v=20261227h';import {RARC,ELEMS} from './heroes.js?v=20261227h';import {thumb,want,THREE,E} from './engine.js?v=20261227h';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 export const img=(id,big=0)=>{want(id,big);return `<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='}">`};
 export class Hud{

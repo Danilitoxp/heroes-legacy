@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227g';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227h';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
