@@ -1,12 +1,12 @@
 // MAPA DA CAMPANHA (trilha 3D com as 50 fases do mundo) e PRÉVIA DA FASE (inimigos em pedestais).
 import * as THREE from 'three';
-import {Char,Build,box,cyl,sph,cone,ico,tor,toon,shade} from './models.js?v=20261227j';
-import {THEMES,terrain,sky,lights,finish,liquid,grass,noise,rng,PR} from './world.js?v=20261227j';
-import {FX} from './fx.js?v=20261227j';
-import {E,ptH} from './engine.js?v=20261227j';
-import {HERO,ELEMS,defOf} from './heroes.js?v=20261227j';
-import {stage} from './campaign.js?v=20261227j';
-import {S} from './progress.js?v=20261227j';
+import {Char,Build,box,cyl,sph,cone,ico,tor,toon,shade} from './models.js?v=20261227k';
+import {THEMES,terrain,sky,lights,finish,liquid,grass,noise,rng,PR} from './world.js?v=20261227k';
+import {FX} from './fx.js?v=20261227k';
+import {E,ptH} from './engine.js?v=20261227k';
+import {HERO,ELEMS,defOf} from './heroes.js?v=20261227k';
+import {stage} from './campaign.js?v=20261227k';
+import {S} from './progress.js?v=20261227k';
 const V=THREE.Vector3,tmp=new V(),PI=Math.PI,sin=Math.sin,cos=Math.cos,GAP=2.75;
 export const px=k=>k*GAP,pz=x=>sin(x*.36)*1.05+sin(x*.15+1)*.55;
 const wipe=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
