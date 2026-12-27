@@ -1,26 +1,65 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227l';
-import {HM} from './moves.js?v=20261227l';
-import {FX,castFX,TEX} from './fx.js?v=20261227l';
-import {Build,box,cyl,sph} from './models.js?v=20261227l';
-import {finish} from './world.js?v=20261227l';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227l';
-import {E,ptH,show} from './engine.js?v=20261227l';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227l';
-import {S} from './progress.js?v=20261227l';
-import {sfx} from './audio.js?v=20261227l';
+import {Char,hasMesh} from './models.js?v=20261227m';
+import {HM} from './moves.js?v=20261227m';
+import {FX,castFX,TEX} from './fx.js?v=20261227m';
+import {Build,box,cyl,sph} from './models.js?v=20261227m';
+import {finish} from './world.js?v=20261227m';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227m';
+import {E,ptH,show} from './engine.js?v=20261227m';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227m';
+import {S} from './progress.js?v=20261227m';
+import {sfx} from './audio.js?v=20261227m';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
 export class HubView{
- constructor(){const w=hubWorld();this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(46,.5,1,160);this.yaw=0;this.ty=0;this.fx=new FX(this.scene);this.fx.ambient('#ffe9a0',[7,5,18],1);this.poi=HUBPOI.map(([id,n,p])=>({id,n,v:new V(...p)}));this.labels=new Map()}
+ constructor(){const w=hubWorld();this.w=w;this.scene=w.scene;this.alvos=w.alvos;this.camera=new THREE.PerspectiveCamera(46,.5,1,220);this.yaw=0;this.ty=0;this.fx=new FX(this.scene);this.fx.ambient('#ffe9a0',[7,5,18],1);this.poi=HUBPOI.map(([id,n,p])=>({id,n,v:new V(...p)}));this.labels=new Map();this.ray=new THREE.Raycaster();this.efeito=null;this.pressionado=null;
+  const ringGeo=new THREE.RingGeometry(.9,1,48).rotateX(-Math.PI/2);
+  this.aneis=[0,1].map(()=>{const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:'#ffd35a',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.visible=false;m.renderOrder=5;this.scene.add(m);return m})}
  enter(){}
  sync(){}
  resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(22.5,25*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()}
  drag(dx){this.ty=Math.max(-.6,Math.min(.6,this.ty-dx*.003))}
+ // toque no predio: raycast em proxies invisiveis alinhados aos props (+ perto do rotulo como reserva)
+ alvoEm(px,py){this.camera.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2(px/E.w*2-1,-(py/E.h)*2+1),this.camera);
+  const hits=this.ray.intersectObjects(Object.values(this.alvos).map(a=>a.proxy),false);
+  if(hits.length)return hits[0].object.userData.poi;
+  let best=null,bd=72;for(const q of this.poi){tmp.copy(q.v).project(this.camera);const x=(tmp.x*.5+.5)*E.w,y=(-tmp.y*.5+.5)*E.h,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=q.id}}
+  return best}
+ // delineado branco: copia da malha expandida ao longo das normais, material branco BackSide
+ contorno(a){if(a.contornoPronto||!a.obj)return;a.contornoPronto=true;a.obj.updateWorldMatrix(true,true);
+  const ws=new THREE.Vector3();a.obj.getWorldScale(ws);const esp=.06/Math.max(.2,ws.x);
+  const mat=new THREE.MeshBasicMaterial({color:'#ffffff',side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false});
+  mat.onBeforeCompile=sh=>{sh.uniforms.uEsp={value:esp};sh.vertexShader='uniform float uEsp;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*uEsp;')};
+  mat.customProgramCacheKey=()=>'contorno-branco';a.contornoMat=mat;a.contornos=[];
+  const meshes=[];a.obj.traverse(o=>{if(o.isMesh&&!o.userData.contorno)meshes.push(o)});
+  for(const m of meshes){const c=new THREE.Mesh(m.geometry,mat);c.userData.contorno=1;c.visible=false;c.renderOrder=4;c.frustumCulled=false;m.add(c);a.contornos.push(c)}}
+ mostrar(id){const a=this.alvos[id];if(!a)return;this.contorno(a);
+  if(a.contornoMat)a.contornoMat.opacity=1;a.contornos?.forEach(c=>c.visible=true);
+  this.labels.get(id)?.classList.add('tocado');
+  const p=a.seguir?a.seguir():null;
+  this.aneis.forEach((m,i)=>{m.visible=true;m.position.set(p?p.x:a.x,p?p.y:a.ringY,p?p.z:a.z);m.rotation.set(0,0,0);if(p){m.lookAt(this.camera.position);m.rotateX(Math.PI/2)}});this.anelAlvo=a}
+ esconder(id){const a=this.alvos[id];if(!a)return;
+  if(a.contornoMat)a.contornoMat.opacity=0;a.contornos?.forEach(c=>c.visible=false);
+  this.labels.get(id)?.classList.remove('tocado');
+  if(a.obj&&a.baseScale)a.obj.scale.copy(a.baseScale);
+  a.obj?.traverse(o=>{const u=o.material?.userData?.u;if(u)u.uFlash.value=0});
+  if(this.anelAlvo==a){this.aneis.forEach(m=>m.visible=false);this.anelAlvo=null}}
+ pressionar(id){if(this.efeito)return;if(this.pressionado&&this.pressionado!=id)this.esconder(this.pressionado);this.pressionado=id;this.mostrar(id)}
+ soltar(){if(this.pressionado&&!this.efeito)this.esconder(this.pressionado);this.pressionado=null}
+ feedback(id,done){if(this.efeito){done?.();return}this.pressionado=null;this.mostrar(id);this.efeito={id,t0:performance.now(),done}}
  update(dt){const t=E.time;this.w.tick(t);this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*5);const d=this.dist,p=.19+Math.sin(t*.3)*.005,y=this.yaw*.1+Math.sin(t*.17)*.014,X=this.yaw*2.4;this.camera.position.set(X+Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d+2.2,Math.cos(y)*Math.cos(p)*d-1.6);this.camera.lookAt(X,3.0,-1.6);
-  this.fx.update(dt,ptH());this.camera.updateMatrixWorld();for(const q of this.poi){const el=this.labels.get(q.id);if(!el)continue;tmp.copy(q.v).project(this.camera);const hw=(el._w||=el.offsetWidth/2),x=Math.max(hw+4,Math.min(E.w-hw-4,(tmp.x*.5+.5)*E.w)),yy=Math.max(56,Math.min(E.h-104,(-tmp.y*.5+.5)*E.h));el.style.transform=`translate(${x-hw}px,${yy}px)`}}
+  // feedback do toque: delineado branco + anel dourado expandindo + leve bounce/brilho (~420ms)
+  const ativo=this.efeito?.id||this.pressionado;
+  if(ativo){const a=this.alvos[ativo],k=this.efeito?Math.min(1,(performance.now()-this.efeito.t0)/420):.35+Math.sin(t*9)*.08;
+   if(a){const p=a.seguir?a.seguir():null;
+    this.aneis.forEach((m,i)=>{const kk=Math.max(0,Math.min(1,k*1.25-i*.22));m.visible=kk<1;m.position.set(p?p.x:a.x,p?p.y:a.ringY,p?p.z:a.z);if(p){m.lookAt(this.camera.position);m.rotateX(Math.PI/2)}const rr=a.raio*(.55+1.25*kk);m.scale.set(rr,1,rr);m.material.opacity=.95*(1-kk)});
+    if(this.efeito&&a.obj&&a.baseScale){const b=Math.sin(Math.PI*k);a.obj.scale.copy(a.baseScale).multiplyScalar(1+.05*b);
+     a.obj.traverse(o=>{const u=o.material?.userData?.u;if(u&&!o.userData.contorno)u.uFlash.value=.32*b});
+     if(a.contornoMat)a.contornoMat.opacity=k<.72?1:1-(k-.72)/.28}}
+   if(this.efeito&&k>=1){const {id,done}=this.efeito;this.efeito=null;this.esconder(id);done?.()}}
+  this.fx.update(dt,ptH());this.camera.updateMatrixWorld();for(const q of this.poi){const el=this.labels.get(q.id);if(!el)continue;tmp.copy(q.v).project(this.camera);const hw=(el._w||=el.offsetWidth/2),x=Math.max(hw+4,Math.min(E.w-hw-4,(tmp.x*.5+.5)*E.w)),yy=Math.max(56,Math.min(E.h-64,(-tmp.y*.5+.5)*E.h));el.style.transform=`translate(${x-hw}px,${yy}px)`}}
 }
 // ---------------- HERÓI
 export class HeroView{
