@@ -1,7 +1,7 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227zb';
-import {ENEMIES,defOf} from './heroes.js?v=20261227zb';
+import {Char} from './models.js?v=20261227zc';
+import {ENEMIES,defOf} from './heroes.js?v=20261227zc';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);

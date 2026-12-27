@@ -50,7 +50,7 @@ export const STAGES=250;
 export const stageName=g=>`${(g/50|0)+1}-${(g%50/5|0)+1}-${g%5+1}`;
 export const enemyLv=g=>Math.max(1,Math.round(1+g*.3));
 // Multiplicadores de dificuldade por fase
-export function foeMul(g){const s=.4+Math.min(1,g/40)*.55+Math.max(0,g-30)*.0072;return{hp:s*1.0,atk:s*.9,def:.8}}
+export function foeMul(g){const s=(.4+Math.min(1,g/40)*.55+Math.max(0,g-30)*.0072)*(1+Math.min(.16,Math.max(0,g-20)*.0008));return{hp:s*1.0,atk:s*.9,def:.8}}
 export function stage(g){
  const w=WORLDS[g/50|0],ci=g%50/5|0,f=g%5,r=rnd(g+1),lv=enemyLv(g),[a,b,c,d]=w.foes;
  const boss=f==4,world=boss&&ci==9,elite=f==2;
