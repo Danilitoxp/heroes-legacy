@@ -102,7 +102,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 /* aparelho em pé (ou com a rotação travada): o jogo gira sozinho */
 @media (orientation:portrait){:root{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}}
 .body{touch-action:pan-x pan-y}
-#boot,.title{background:#0c3b44 url(splash.webp?v=20261227t) 50% 50%/cover}#boot{justify-content:flex-start;gap:0}.logo{display:none}
+#boot,.title{background:#0c3b44 url(splash.webp?v=20261227u) 50% 50%/cover}#boot{justify-content:flex-start;gap:0}.logo{display:none}
 .ld{position:absolute;left:0;right:0;bottom:0;padding:44px calc(var(--sr) + 28px) calc(var(--sb) + 16px) calc(var(--sl) + 28px);background:linear-gradient(#06232a00,#06232ae0 60%);display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center}.ld p{grid-column:1/3;font:400 18px var(--disp);text-shadow:0 2px 4px #000}#boot .ld i{width:100%;height:20px;border-radius:11px;background:#1e100a;box-shadow:0 0 0 2.5px #e9b95a,0 0 0 4.5px #4a2412,inset 0 3px 5px #000a;padding:3px}#boot .ld b{border-radius:8px;background:linear-gradient(#ffe08a,#ff8a3a 55%,#d9501a);box-shadow:0 0 12px #ffb04a}.ld span{font:400 18px var(--disp);width:48px;text-align:right;text-shadow:0 2px 4px #000}
 .title{width:100%;padding:0;justify-content:flex-start}.title p{margin:auto 0 calc(var(--sb) + 30px);font-size:27px;-webkit-text-stroke:6px #0c3b44;paint-order:stroke fill;text-shadow:none}
 .top{padding:calc(var(--st) + 9px) calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px)}.cur{flex-wrap:nowrap}.top .cur{gap:8px}
@@ -252,7 +252,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 /* rotulo do predio tocado (junto do delineado branco no 3D) */
 .poi b{transition:background .15s,box-shadow .15s}.poi.tocado b{background:linear-gradient(90deg,#ffd35a00,#ffd35ae6 22%,#ffd35ae6 78%,#ffd35a00);color:#4a2c08;-webkit-text-stroke:4px #fff3d6;box-shadow:0 0 18px #ffd35acc}
 
-/* (historico 20261227o) retratos pintados — substituido em 20261227t pelo render 3D transparente */
+/* (historico 20261227o) retratos pintados — substituido em 20261227u pelo render 3D transparente */
 .hc img{object-fit:cover;object-position:50% 22%;transform:none;background:#1c0f09}
 .hc .l{left:4px;top:4px;padding:2px 6px;border-radius:7px;background:#1c0f09cc;box-shadow:inset 0 0 0 1.5px #e9b95a88;font-size:12.5px;line-height:1.15;z-index:1}
 .hc .l:empty{display:none}
@@ -266,7 +266,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .sty .pt img{object-fit:cover;border-radius:18px;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
 
 
-/* ============ correcoes do print (20261227t) ============ */
+/* ============ correcoes do print (20261227u) ============ */
 /* 1) ponto vermelho: badge padrao ~11px, borda branca fina, em todo o jogo */
 .dot::after,.poi .dot::after,.side .dot::after,.nav .dot::after,.menuPainel .dot::after{width:11px;height:11px;border:1.5px solid #fff;box-shadow:0 1px 3px #0009;z-index:2}
 .poi .dot::after{right:14px;top:-3px}
@@ -297,7 +297,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .menuLateral.aberto .menuSeta{right:calc(var(--sr) + 18px)}
 .menuLateral.aberto .menuPainel{padding-top:calc(var(--st) + 130px)}
 
-/* ============ foto = 3D em pose de ataque, fundo transparente (20261227t) ============ */
+/* ============ foto = 3D em pose de ataque, fundo transparente (20261227u) ============ */
 /* fundo do cartao por ESTADO (CSS); borda externa = estado, filete interno = raridade */
 .hc{background:linear-gradient(180deg,#2f7d46,#17452a 62%,#0d2f1c);box-shadow:inset 0 0 0 3px #57c96b,inset 0 0 0 5.5px var(--c),inset 0 -18px 24px #0006,0 0 0 3px #7d8894,0 0 0 4.5px #2c343c,0 6px 7px 3px #0006}
 .hc img{inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;object-position:50% 100%;padding:5px 3px 20px;box-sizing:border-box;background:none;transform:none;filter:drop-shadow(0 4px 4px #0008)}
@@ -326,7 +326,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .rw .r img{object-fit:contain;object-position:50% 100%;background:linear-gradient(180deg,#2f7d46,#0d2f1c)}
 .mundos span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 
-/* ============ correcoes do print (20261227t) ============ */
+/* ============ correcoes do print (20261227u) ============ */
 /* 1) botao $ da barra de moedas: a .pic dele herdava o posicionamento absoluto dos
    icones das pilulas (left:-15px) e saia cortada/duplicada ao lado do + das gemas.
    Agora e botao proprio, inteiro, imagem preenchendo sem deslocamento. */
@@ -344,7 +344,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .hc .n{font-size:12.5px;padding:10px 2px 3px}
 .hc .n.longo{font-size:10.5px;letter-spacing:-.3px}
 
-/* ============ retrato BUSTO/ROSTO grande (20261227t) ============ */
+/* ============ retrato BUSTO/ROSTO grande (20261227u) ============ */
 /* foto (render 3D transparente em pose de ataque) preenchendo o cartao, como a
    referencia: rosto grande, Nv sup. esq., elemento sup. dir., estrelas+nome embaixo */
 .hc img{object-fit:cover;object-position:50% 42%;padding:0}
@@ -360,7 +360,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .wd img{object-fit:cover;object-position:50% 38%}
 span>img{object-fit:cover;object-position:50% 38%}
 
-/* ============ predios espalhados + cartao nunca preto (20261227t) ============ */
+/* ============ predios espalhados + cartao nunca preto (20261227u) ============ */
 /* fallback visual: fundo por estado SEMPRE visivel, mesmo sem retrato renderizado;
    placeholder transparente nao pinta nada (antes: GIF truncado + cover = cartao preto) */
 .hc{background:linear-gradient(180deg,#2f7d46,#17452a 62%,#0d2f1c)}
@@ -370,3 +370,79 @@ span>img{object-fit:cover;object-position:50% 38%}
 img[data-th][src^="data:image/gif"]{opacity:0}
 .hc::after{background:linear-gradient(155deg,#fff3,#fff0 26%)}
 .hc .n{background:linear-gradient(#0000,#000c 55%);color:#fff;text-shadow:0 1.5px 2px #000,0 0 4px #000;z-index:2}
+
+/* ============ Fonte dos Desejos = invocacao (20261227u) ============ */
+.fonteScr{position:absolute;inset:0;overflow:hidden;color:#fff3d6;background:#170d08 url(tesouro.webp?v=20261227u) 50% 50%/cover}
+.fonteScr::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#0003,#000c 88%)}
+.fonteScr.detalhe::before{background:linear-gradient(#0007,#0002 34%,#0008)}
+.fonteScr>*{position:relative;z-index:1}
+.fonteTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:calc(var(--st) + 8px) calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);z-index:3}
+.bk.verde{background:linear-gradient(#8be04f,#3f9a12);color:#fff;box-shadow:inset 0 -4px 0 #2a6a0c,inset 0 2px 0 #d8ffb8,0 3px 8px #0009;border:2px solid #d9f7b8}
+.fonteTop .cur{margin-left:auto}
+.fonteTitulo{text-align:center;margin-top:calc(var(--st) + 14px);font-size:30px;color:#ffe9a8;text-shadow:0 3px 0 #5a3206,0 5px 14px #000}
+.desejoCards{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 150px));display:grid;gap:20px}
+.desejoCard{position:relative;display:flex;align-items:center;gap:14px;min-height:112px;padding:14px 16px 14px 74px;border-radius:18px;background:linear-gradient(180deg,#f3d9ae,#d9b47e 58%,#b98a52);border:3px solid #8a5a24;box-shadow:inset 0 2px 0 #fff8,inset 0 -8px 18px #7a4a1455,0 10px 24px #000a;color:#4a2c10}
+.medalhao{position:absolute;left:-38px;top:50%;transform:translateY(-50%);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 12deg,#ffe98a,#c8811a,#ffe98a,#8a4d08,#ffe98a);box-shadow:0 0 0 4px #7a4a10,0 8px 18px #000a}
+.medalhao::before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff3b0,#e8a81e 62%,#8a4d08);box-shadow:inset 0 -8px 14px #0006}
+.medalhao.roxo::before{background:radial-gradient(circle at 38% 30%,#e6b8ff,#7a3fd0 62%,#34105e)}
+.medalhaImg{position:relative;width:68px;height:68px;border-radius:50%;object-fit:cover;box-shadow:0 3px 8px #0008}
+.desejoCorpo{flex:1;min-width:0}
+.faixa{display:flex;align-items:center;gap:12px;margin:-24px -6px 8px -34px;padding:5px 18px 7px 48px;color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,10px 50%);text-shadow:0 2px 2px #0008}
+.faixa.verde{background:linear-gradient(90deg,#57b52c,#2f7d16)}
+.faixa.roxa{background:linear-gradient(90deg,#9a4fd8,#5e2496)}
+.faixa b{font:400 24px/1 var(--disp)}
+.faixa span{margin-left:auto;font:800 14px Nunito,system-ui,sans-serif;color:#ffe9c4;white-space:nowrap}
+.faixa i{font-style:normal;font-variant-numeric:tabular-nums}
+.desejoCorpo p{font-size:16px;line-height:1.3;font-weight:700}
+.fonteBuy{flex:none;min-width:132px;min-height:52px;font-size:19px;border:2px solid #d8ffb8}
+.fonteBuy span{display:flex;align-items:center;gap:6px}
+.moedaBtn{width:26px;height:26px;border-radius:50%}
+.recarga{position:relative;height:22px;margin-top:8px;border-radius:11px;background:#3a2010;box-shadow:inset 0 2px 6px #000,inset 0 0 0 2px #8a5a24;overflow:hidden;color:#fff}
+.recarga b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7a3fd0,#c86aff);transition:width .4s}
+.recarga em{position:relative;z-index:1;display:block;text-align:center;font:800 13px/22px Nunito,system-ui,sans-serif;font-style:normal;text-shadow:0 1px 2px #000}
+.recarga>span{position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:2}
+.recarga .pic{width:18px;height:18px;border-radius:50%}
+/* detalhe: baus + painel */
+.recargaTop{position:absolute;top:calc(var(--st) + 52px);left:50%;transform:translateX(-50%);width:min(560px,72%);text-align:center;text-shadow:0 2px 5px #000}
+.recargaTop p{margin-top:4px;font:800 14px Nunito,system-ui,sans-serif;color:#ffe9c4}
+.recargaTop .recarga{margin:0;height:26px}
+.recargaTop .recarga em{font-size:15px;line-height:26px}
+.ouroTop p{font-size:17px}
+.baus{position:absolute;left:50%;top:calc(var(--st) + 104px);transform:translateX(-50%);width:min(780px,92%);display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.bau{display:grid;justify-items:center;gap:4px;color:#4a2c10;transition:transform .12s}
+.bau:active{transform:scale(.95)}
+.bauImg{width:min(150px,19vw);height:min(108px,15vw);border-radius:20px;object-fit:cover;box-shadow:0 12px 22px #000a,inset 0 0 0 3px #e9b95a}
+.bau.raro .bauImg{filter:hue-rotate(48deg) saturate(1.35);box-shadow:0 12px 26px #7a3fd099,0 0 24px #c86aff88,inset 0 0 0 3px #e6b8ff}
+.bau span{min-width:96px;padding:3px 14px 5px;border-radius:7px;background:linear-gradient(#f7e3ba,#d9b47e);border:2px solid #8a5a24;font:400 17px/1.15 var(--disp);box-shadow:0 4px 8px #0008}
+.fontePainel{position:absolute;left:50%;bottom:calc(var(--sb) + 12px);transform:translateX(-50%);width:min(820px,calc(100% - 120px));min-height:126px;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 82px;border-radius:18px;background:linear-gradient(180deg,#f3d9ae,#d9b47e 58%,#b98a52);border:3px solid #8a5a24;box-shadow:inset 0 2px 0 #fff8,0 10px 24px #000a;color:#4a2c10}
+.fontePainel .medalhao{left:-42px;width:108px;height:108px}
+.fontePainel .medalhaImg{width:78px;height:78px}
+.fonteInfo{flex:1;min-width:0}
+.chancesBar{position:relative;height:24px;border-radius:12px;background:#3a2010;box-shadow:inset 0 2px 6px #000,inset 0 0 0 2px #8a5a24;overflow:hidden;color:#fff;margin-bottom:7px}
+.chancesBar b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c83ad0,#ff7ad9)}
+.chancesBar span{position:relative;z-index:1;display:block;text-align:center;font:800 13.5px/24px Nunito,system-ui,sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap}
+.gratisTxt{font-size:16px;font-weight:800}
+.gratisTxt b{font-variant-numeric:tabular-nums}
+.fonteDesc{font-size:14.5px;line-height:1.3;font-weight:700;color:#6a4218}
+.fonteBotoes{display:grid;gap:8px;flex:none}
+.fonteBotoes .fonteBuy{min-width:196px;min-height:48px}
+.fonteLinks{display:flex;gap:14px;justify-content:center}
+.fonteLinks button{font:800 13.5px Nunito,system-ui,sans-serif;color:#6a4218;text-decoration:underline;text-underline-offset:3px}
+@media (max-height:360px){.baus{top:calc(var(--st) + 88px)}.bauImg{height:78px}.recargaTop{top:calc(var(--st) + 48px)}.recargaTop p{display:none}.fontePainel{min-height:108px;padding-top:10px;padding-bottom:10px}.desejoCards{gap:14px}.desejoCard{min-height:96px}.fonteTitulo{font-size:25px}}
+@media (max-width:760px){.desejoCards{width:calc(100% - 104px)}.fontePainel{width:calc(100% - 88px);padding-left:66px}.fonteBotoes .fonteBuy{min-width:158px;font-size:16px}.faixa span{font-size:12px}.desejoCorpo p{font-size:14px}}
+
+/* ============ tela Heróis: cartões maiores + fundo verde (20261227u) ============ */
+.heroisScr{background:linear-gradient(180deg,#123a4a,#0a2432)}
+.heroisBody{padding:12px calc(var(--sr) + 14px) calc(var(--sb) + 18px) calc(var(--sl) + 14px)}
+.heroisTit{color:#ffe9a8;text-shadow:0 2px 3px #000;margin:2px 0 8px}
+.heroisGr{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px}
+.heroisGr .hc{aspect-ratio:.78;border-radius:16px;background:radial-gradient(ellipse 90% 62% at 50% 34%,#63c977,#2f7d46 55%,#17452a 88%)}
+.heroisGr .hc.no{background:radial-gradient(ellipse 90% 62% at 50% 34%,#7d8894,#454c54 55%,#262b31 88%)}
+.heroisGr .hc.sel{background:radial-gradient(ellipse 90% 62% at 50% 34%,#c9a13a,#7a5c12 58%,#453207 90%)}
+.heroisGr .hc .n{font-size:14px;padding-bottom:5px}
+.heroisGr .hc .n.longo{font-size:11.5px}
+.heroisGr .hc .s{bottom:26px}
+.heroisGr .hc .s svg{width:15px;height:15px}
+.heroisGr .hc .l{font-size:14px;padding:3px 7px}
+.heroisGr .hc .e{width:24px;height:24px}
+@media (max-width:760px){.heroisGr{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px}}

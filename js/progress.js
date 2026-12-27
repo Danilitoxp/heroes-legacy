@@ -1,20 +1,20 @@
 // PROGRESSÃO, ECONOMIA, INVENTÁRIO, INVOCAÇÃO e SALVAMENTO
-import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227t';
-import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227t';
+import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227u';
+import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227u';
 export const VER=1,KEY='heroes-legacy-v1';
 export let S=null;
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 export const newSave=()=>({v:VER,rev:0,name:'Guardião',lv:1,xp:0,gold:3000,gems:1600,tickets:10,ess:10,tomes:20,ref:10,en:60,enT:Date.now(),
  heroes:{kaena:nh(),pipa:nh(),grumo:nh(),lia:nh()},shards:{},gear:[],gid:1,team:['grumo','kaena','pipa','lia',null],prog:0,stars:{},seen:{},pity5:0,pity4:0,hist:[],pulls:0,
  tower:0,arena:{pts:1000,day:'',n:0},day:'',daily:{},dclaim:{},ach:{},st:{wins:0,pulls:0,ups:0,enh:0,arena:0,bosses:0,energy:0,evo:0},
- login:{day:'',n:0},shop:{day:'',b:{}},dun:{},titan:{},exp:[null,null,null],mail:[{id:'boas',t:'Bem-vindo ao Farol',m:'A chama escolheu você como novo Guardião do Legado. Leve isto para a viagem.',r:{gems:500,tickets:10}}],skin:{},set:{snd:1,mus:1,hq:1},auto:0,spd:1});
+ login:{day:'',n:0},fonte:{diaAt:0,ouroAt:0,recarga:0,gratis:0},shop:{day:'',b:{}},dun:{},titan:{},exp:[null,null,null],mail:[{id:'boas',t:'Bem-vindo ao Farol',m:'A chama escolheu você como novo Guardião do Legado. Leve isto para a viagem.',r:{gems:500,tickets:10}}],skin:{},set:{snd:1,mus:1,hq:1},auto:0,spd:1});
 const nh=()=>({lv:1,star:0,b:1,u:1,eq:[0,0,0,0]});
 // ---- salvamento: aparelho + conta (quando disponível)
 let cloud=null,cloudOk=false,tm=0;
 export function save(){S.rev++;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
  if(cloudOk&&!tm)tm=setTimeout(async()=>{tm=0;try{await cloud.set({s:JSON.stringify(S),rev:S.rev})}catch{}},4000)}
 export function flush(){if(cloudOk&&tm){clearTimeout(tm);tm=0;cloud.set({s:JSON.stringify(S),rev:S.rev}).catch(()=>{})}}
-export function fix(o){const n=newSave();for(const k in n)if(o[k]===undefined)o[k]=n[k];for(const k of['st','set','arena'])o[k]={...n[k],...o[k]};return o}
+export function fix(o){const n=newSave();for(const k in n)if(o[k]===undefined)o[k]=n[k];for(const k of['st','set','arena','fonte'])o[k]={...n[k],...(o[k]||{})};return o}
 export function setS(o){S=o;return S}
 export async function connect(){ // devolve o save da conta se for mais avançado
  try{const c=window.claude;if(!c?.use)return null;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return null;
@@ -76,8 +76,35 @@ export function rollOne(r=Math.random){S.pity5++;S.pity4++;let R;const q=r();
  if(R==5)S.pity5=0;if(R>=4)S.pity4=0;const l=HEROES.filter(h=>h.r==R),h=l[r()*l.length|0],isNew=!S.heroes[h.id];
  if(isNew)S.heroes[h.id]=nh();else S.shards[h.id]=(S.shards[h.id]||0)+DUP;
  S.pulls++;S.hist.unshift({h:h.id,d:Date.now()});S.hist.length=Math.min(S.hist.length,60);return{id:h.id,r:R,isNew}}
-export function summon(n){const tk=S.tickets>=n;if(tk)S.tickets-=n;else{const c=n==10?COST10:COST1;if(S.gems<c)return null;S.gems-=c}
- const out=Array.from({length:n},()=>rollOne());mark('pulls',n);save();return out}
+// ---- Fonte dos Desejos: invocação (diamantes) + desejo de ouro
+export const FONTE={diaMs:24*3600e3,ouroMs:5*60e3,ouro1:3000,ouro10:27000,recargaMeta:1500};
+export function fonteState(now=Date.now()){if(!S.fonte||typeof S.fonte!='object')S.fonte={diaAt:0,ouroAt:0,recarga:0,gratis:0};
+ const f=S.fonte;for(const k of['diaAt','ouroAt','recarga','gratis'])if(!Number.isFinite(f[k])||f[k]<0)f[k]=0;
+ // save antigo: se o presente diário da fonte já foi pego hoje, o próximo grátis
+ // de diamante só libera à meia-noite (não duplica o benefício na migração)
+ if(!f.diaAt&&S.seen?.fonte==today()){const d=new Date(now);d.setHours(24,0,0,0);f.diaAt=d.getTime()}
+ return{diaLivre:now>=f.diaAt,diaMs:Math.max(0,f.diaAt-now),ouroLivre:now>=f.ouroAt,ouroMs:Math.max(0,f.ouroAt-now),recarga:f.recarga,gratis:f.gratis}}
+export function summon(n,opts={}){const now=Date.now(),st=fonteState(now);let pago=0,gratis=0;
+ if(opts.fonte&&n==1&&(st.gratis>0||st.diaLivre)){if(st.gratis>0)S.fonte.gratis--;else S.fonte.diaAt=now+FONTE.diaMs;gratis=1}
+ else if(S.tickets>=n)S.tickets-=n;
+ else{const c=n==10?COST10:COST1;if(S.gems<c)return null;S.gems-=c;pago=c}
+ const out=Array.from({length:n},()=>rollOne());mark('pulls',n);
+ let ganhou=0;if(opts.fonte&&pago){S.fonte.recarga+=pago;while(S.fonte.recarga>=FONTE.recargaMeta){S.fonte.recarga-=FONTE.recargaMeta;S.fonte.gratis++;ganhou++}}
+ save();out.pago=pago;out.gratis=gratis;out.recarregou=ganhou;return out}
+export function goldWish(n){const now=Date.now(),st=fonteState(now),c=n==10?FONTE.ouro10:FONTE.ouro1;let gratis=0;
+ if(n==1&&st.ouroLivre){S.fonte.ouroAt=now+FONTE.ouroMs;gratis=1}
+ else if(S.gold<c)return null;else S.gold-=c;
+ const r={tomes:0,ess:0,ref:0,gear:[]};let azul=0;const itemAzul=()=>{let f=1;return mkGear(Math.max(2,S.prog),0,()=>f?(f=0,.25):Math.random())};
+ for(let i=0;i<n;i++){const q=Math.random();
+  if(q<.14){r.gear.push(itemAzul());azul++} // item azul (raro) garantido na tabela
+  else if(q<.48){r.tomes+=6+(Math.random()*5|0);r.ess+=1}
+  else if(q<.78){r.ess+=3+(Math.random()*3|0);r.ref+=2}
+  else{r.ref+=5+(Math.random()*4|0);r.tomes+=3}}
+ if(n==10&&!azul)r.gear.push(itemAzul()); // 10x garante item azul
+ if(!r.gear.length)delete r.gear;
+ // presente diário antigo preservado: entra no 1º desejo de ouro do dia
+ let diario=0;if(S.seen.fonte!=today()){S.seen.fonte=today();diario=1;r.gold=(r.gold||0)+500+S.lv*50;r.ess+=5}
+ const xp=5*n,up=gainXp(xp);save();return{r,xp,up,gratis,diario,azul:Math.max(azul,n==10?1:0)}}
 // ---- evolução
 export function levelUp(id,times=1){const h=S.heroes[id];let k=0;while(k<times&&h.lv<maxLv()&&pay(lvCost(h.lv))){h.lv++;k++}if(k){mark('ups',k);save()}return k}
 export function skillUp(id,w){const h=S.heroes[id];h[w]||=1;if(h[w]>=10||!pay(skCost(h[w])))return false;h[w]++;save();return true}
