@@ -1,17 +1,17 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227z';
-import {E,show,want,thumb} from './engine.js?v=20261227z';
-import {ic,pic} from './icons.js?v=20261227z';
-import {Hud,img} from './hud.js?v=20261227z';
-import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227z';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227z';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227z';
-import {loadMesh,loadProp} from './models.js?v=20261227z';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227z';
-import * as P from './progress.js?v=20261227z';
-import {S} from './progress.js?v=20261227z';
-import {Sim} from './sim.js?v=20261227z';
-import {sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227z';
+import * as E0 from './engine.js?v=20261227za';
+import {E,show,want,thumb} from './engine.js?v=20261227za';
+import {ic,pic} from './icons.js?v=20261227za';
+import {Hud,img} from './hud.js?v=20261227za';
+import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227za';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227za';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227za';
+import {loadMesh,loadProp} from './models.js?v=20261227za';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227za';
+import * as P from './progress.js?v=20261227za';
+import {S} from './progress.js?v=20261227za';
+import {Sim} from './sim.js?v=20261227za';
+import {sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227za';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -90,7 +90,7 @@ const SC={
   ui.innerHTML=`<div class="top"><button class="bk" data-a="back" aria-label="Voltar">${ic('back')}</button>${curBar(['gold','tomes','ess','gems'])}</div><div class="hn ghost"><h2>${h.n}</h2><p>${h.t}</p>${stars(star,star>5?6:5)}</div><button class="arr" style="left:8px" data-a="viz:-1" aria-label="Herói anterior">${ic('back')}</button><button class="arr" style="right:8px" data-a="viz:1" aria-label="Próximo herói">${ic('next')}</button><div class="tg ghost"><span class="tag">${ic(h.e)}${ELEMS[h.e].n}</span><span class="tag">${ic('gear')}${CLASSES[h.c].n}</span></div>${o?`<div class="pw ghost"><small>Poder</small>${fmt(P.power(id))}</div>`:`<div class="pw ghost"><small>${RAR[h.r]}</small></div>`}<div class="hero"><div class="body">${o?`<div class="tabs">${[['forca','Força'],['hab','Poderes'],['equip','Itens'],['visual','Trajes'],['hist','História']].map(([k,n])=>`<button class="${tab==k?'on':''}" data-a="aba:${k}">${n}</button>`).join('')}</div>`:''}${b}</div></div>`},
  bolsa(){E.pause=true;const t=cur.tab||'todos',l=S.gear.filter(g=>t=='todos'||g.s==t).sort((a,b)=>b.r-a.r||P.gearVal(b)-P.gearVal(a));ui.innerHTML=`<div class="scr">${head('Itens',['gold','ref'])}<div class="body"><div class="card"><div class="gr" style="text-align:center;grid-template-columns:repeat(4,1fr)">${['tomes','ess','ref','tickets'].map(k=>`<div><span style="display:grid;place-items:center;font-size:24px">${pic(k)}</span><b style="font:400 18px var(--disp)">${fmt(S[k])}</b><p class="mut" style="font-size:13px;line-height:1.1">${CN[k]}</p></div>`).join('')}</div></div><div class="tabs"><button class="${t=='todos'?'on':''}" data-a="aba:todos">Todos</button>${[0,1,2,3].map(i=>`<button class="${t===String(i)?'on':''}" data-a="aba:${i}" aria-label="${P.SLOTS[i]}"><span style="display:grid;place-items:center">${ic('s'+i)}</span></button>`).join('')}</div>${l.length?`<div class="gr">${l.map(g=>gearCard(g,'item:'+g.id)).join('')}</div><button class="btn t w" style="margin-top:18px" data-a="venderc">Vender comuns e incomuns livres</button>`:'<p class="mut" style="text-align:center;padding:30px">Nenhum equipamento aqui. Vença fases da campanha para encontrar.</p>'}</div></div>`},
  invocar(){cur.arg='diamantes';SC.fonte('diamantes')},
- fonte(modo){music('summon');carregarSons();const f=P.fonteState(),dia=f.diaLivre||f.gratis>0;
+ fonte(modo){music('summon');carregarSons();if(modo!='ouro'&&!sv)setTimeout(()=>{if(!sv){sv=new SummonView();try{E.R.compile(sv.scene,sv.camera)}catch{}}},350);const f=P.fonteState(),dia=f.diaLivre||f.gratis>0;
   if(modo=='diamantes'||modo=='ouro'){const diaM=modo=='diamantes',p1=diaM?precoDesejo(1):precoOuro(1),p10=diaM?precoDesejo(10):precoOuro(10),livre=diaM?dia:f.ouroLivre,ate=diaM?S.fonte.diaAt:S.fonte.ouroAt;
    const com3d=fonte3d();if(com3d){if(E.cur!=fv)show(fv);E.pause=false;fv.modo=modo;fv.reset()}else E.pause=true;
    ui.innerHTML=`<div class="fonteScr detalhe ${modo}${com3d?' com3d':''}">${fonteTop('fontevoltar')}
@@ -143,8 +143,6 @@ function openStage(g){const st=stage(g),w=P.stageWaves(st),key=(g/50|0)+'-'+(g%5
  if(g==S.prog&&g%5==0&&SCENES[key]&&!S.seen['c'+key])return story(key,()=>{S.seen['c'+key]=1;P.save();prep(c)});prep(c)}
 // ---------- invocação
 async function pull(n){pararTimersFonte();const r=P.summon(n,{fonte:1});if(!r){sfx('no');return modal(`<h2>Faltam gemas</h2><p>Vença chefes, cumpra missões, abra o correio ou espere o desejo grátis da fonte.</p><button class="btn w" style="margin-top:14px" data-a="close">Certo</button>`)}const best=Math.max(...r.map(x=>x.r));
- // abertura dos baus na Fonte (1x: o bau da raridade sorteada; 10x: os quatro escalonados)
- await abrirBaus(n==10?[0,1,2,3]:[best>=4?3:best==3?2:best==2?1:0],RARC[best]);
  sv||=new SummonView();if(E.cur!=sv)show(sv);E.pause=false;music('summon');
  // reveal: Pular visivel durante cometa/reveals; ao fim da animacao do ultimo heroi
  // (e de todo lendario) aparece o botao Continuar visivel — antes ele era so a zona
@@ -250,7 +248,7 @@ let hubReconstruir=0;const propAtrasado=()=>{if(!hub||battle||cur.n!='hub')retur
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),()=>loadProp('x_bau'),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();hub=new HubView();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub?.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);S.team.filter(Boolean).forEach(id=>E0.want(id));show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227z" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227za" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();

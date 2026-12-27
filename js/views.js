@@ -1,16 +1,16 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227z';
-import {HM} from './moves.js?v=20261227z';
-import {FX,castFX,TEX} from './fx.js?v=20261227z';
-import {Build,box,cyl,sph} from './models.js?v=20261227z';
-import {finish} from './world.js?v=20261227z';
-import {battleWorld} from './arena.js?v=20261227z';
-import {hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227z';
-import {E,ptH,show} from './engine.js?v=20261227z';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227z';
-import {S} from './progress.js?v=20261227z';
-import {sfx,somCena} from './audio.js?v=20261227z';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227za';
+import {HM} from './moves.js?v=20261227za';
+import {FX,castFX,TEX} from './fx.js?v=20261227za';
+import {Build,box,cyl,sph} from './models.js?v=20261227za';
+import {finish} from './world.js?v=20261227za';
+import {battleWorld} from './arena.js?v=20261227za';
+import {hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227za';
+import {E,ptH,show} from './engine.js?v=20261227za';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227za';
+import {S} from './progress.js?v=20261227za';
+import {sfx,somCena} from './audio.js?v=20261227za';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -72,7 +72,7 @@ export class HeroView{
  update(dt){this.w.tick(E.time);this.rot+=this.vr*.9;this.vr*=.88;const c=this.c;if(c){c.root.rotation.y=this.rot;if(c.st=='win'&&c.at>2.2)c.st='idle';this.nx-=dt;if(this.nx<0){this.nx=7;c.play('attack',.8)}c.update(dt);const h=c.height;const D=Math.max(6,h*3.05);this.camera.position.set(0,h*.62+.5,D);this.camera.lookAt(0,h*.5+.06,0)}this.fx.update(dt,ptH())}
 }
 // ---------------- INVOCAÇÃO
-export {SummonView} from './portal.js?v=20261227z';
+export {SummonView} from './portal.js?v=20261227za';
 // ---------------- FONTE DOS DESEJOS (baús 3D Meshy sobre a câmara do tesouro)
 // Fundo tesouro.webp como plano da cena (cover calculado no resize); HTML (placas/painel)
 // fica por cima. Baú x_bau: peça única do Meshy dividida em base+tampa pelo plano da
@@ -89,7 +89,7 @@ export class FonteView{
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227z',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227za',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;
