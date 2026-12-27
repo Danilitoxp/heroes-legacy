@@ -1,7 +1,7 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227r';
-import {defOf} from './heroes.js?v=20261227r';
+import {Char} from './models.js?v=20261227s';
+import {defOf} from './heroes.js?v=20261227s';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
@@ -30,9 +30,19 @@ function thumbs(){if(!Q.length||!R)return;const k=Q.shift();if(TH.has(k))return;
  for(let i=0;i<23;i++)c.update(1/60);
  for(let i=0;i<14;i++){c.at=.35;c.update(1/30)}
  const g=c.root;g.rotation.y=big?-.3:-.38;ts.add(g);const kd=c.M.kind,s=def.look.s||1;
- // enquadramento corpo/tronco inteiro: altura do modelo + margem p/ arma erguida
- const H=Math.max(c.height,1.1*s),y=H*.52,d=H*3.05*(kd=='beast'?1.18:def.look.b=='big'?1.1:1);if(kd=='beast')g.rotation.y=-.55;
- const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;cam.position.set(0,y+.25*s,d);cam.lookAt(0,y,0);
+ // enquadramento BUSTO/ROSTO grande (referencia): camera perto, mirando cabeca/tronco,
+ // arma/braco de ataque entrando no quadro; fundo transparente, cor por estado no CSS.
+ // Mira a partir do osso da cabeca na pose congelada (vale p/ Meshy e procedural).
+ g.updateMatrixWorld(true);
+ const H=Math.max(c.height,1.1*s),hb=c.bones.head?c.bones.head.getWorldPosition(new THREE.Vector3()).y:null;
+ let y,V; // y=mira, V=altura visivel no plano do personagem
+ if(kd=='beast'){g.rotation.y=-.55;y=H*.62;V=H*.95}
+ else if(kd=='blob'){y=H*.44;V=H*.86}
+ else if(kd=='float'){y=H*.61;V=H*.68}
+ else if(c.M.mesh){y=(hb??H*.58)+H*.10;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.70:.60)}
+ else{y=(hb??H*.72)-H*.08;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.80:.72)}
+ const d=V/(2*Math.tan(ts.cam.fov*Math.PI/360));
+ const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;cam.position.set(0,y+H*.05,d);cam.lookAt(0,y,0);
  R.setScissorTest(true);R.setScissor(0,0,v,v);R.setViewport(0,0,v,v);R.setClearColor(0,0);R.clear();R.render(ts,cam);const o=document.createElement('canvas');o.width=o.height=px;o.getContext('2d').drawImage(R.domElement,0,R.domElement.height-px,px,px,0,0,px,px);R.setScissorTest(false);R.setViewport(0,0,E.w,E.h);
  const u=o.toDataURL('image/webp',.9);TH.set(k,u);ts.remove(g);c.dispose();document.querySelectorAll(`img[data-th="${k}"]`).forEach(i=>i.src=u)}
 export {THREE};
