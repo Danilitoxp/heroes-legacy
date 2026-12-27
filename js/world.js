@@ -1,6 +1,6 @@
 // CENÁRIOS 3D: geometria estática fundida em uma malha por cena, com céu, relevo, ambiente animado e luz própria.
 import * as THREE from 'three';
-import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227i';
+import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227j';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(x,y)=>{const s=sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -74,7 +74,7 @@ export function battleWorld(i,seed=1){const T=THEMES[i],s=new THREE.Scene(),r=rn
  finish(s,b);
  if(i<1||i==2){const l=[];for(let j=0;j<420;j++){const x=-10+r()*14,z=(r()-.5)*22;const p=Math.abs(x-sin(z*.4)*.8)/3;if(p<.7&&arena(x,z)<1)continue;l.push([x,H(x,z),z,.8+r()*.9])}const g=grass(s,l,i?'#9fc9dc':'#5fa83a');ticks.push(g.tick)}
  return{scene:s,T,tick:t=>ticks.forEach(f=>f(t)),i}}
-export const HUBPOI=[['campanha','Campanha',[0,3.6,-3.4]],['arena','Arena',[-6.6,1.1,-.4]],['loja','Mercado',[7.2,.7,1.1]],['invocar','Invocação',[5.6,.9,-3.2]],['torre','Torre',[10.6,4.4,-3.0]],['guilda','Guilda',[-10,.7,3.6]],['correio','Caixa de Correio',[4.4,.1,3.6]],['eventos','Evento',[8.6,5.0,-7.6]],['fonte','Fonte dos Desejos',[0,-.3,4.3]]];
+export const HUBPOI=[['campanha','Campanha',[0,6.0,-4.2]],['arena','Arena',[-6.6,1.7,-1.2]],['loja','Mercado',[7.6,1.0,.9]],['invocar','Invocação',[5.6,2.0,-4.3]],['torre','Torre',[9.4,3.4,-3.4]],['guilda','Guilda',[-8.8,1.5,2.9]],['correio','Caixa de Correio',[4.4,2.15,2.4]],['eventos','Evento',[8.6,5.9,-8.5]],['fonte','Fonte dos Desejos',[0,.95,3.7]]];
 // HUB 3D: reino ao entardecer azul, centralizado e simetrico (arte aprovada), predios Meshy, sem personagens
 export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={hemi:['#cfe2ff','#3a5a7a',1.55],dl:['#ffe0b8',2.4]};s.fog=new THREE.Fog('#7fa8d8',44,128);const k=sky('#1c2f7a','#3a6fd0','#c8e2f4',{sun:'#ffd9a0',dir:[.55,.16,-1],stars:.55});s.add(k);ticks.push(k.tick);lights(s,T,{r:16,pos:[-8,14,10]});
  const sea=liquid('#1c6fb8','#8fd0f2',150,{fog:'#7fa8d8',fd:.011});sea.position.y=-2.6;s.add(sea);ticks.push(sea.tick);
@@ -91,14 +91,15 @@ export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={
  slabs(0,-.6,0,-3.2,4);slabs(-3.2,.8,-5.6,-1.2,4);slabs(3.2,1.0,6.2,.4,4);slabs(-3.4,2.0,-8.4,2.2,6);slabs(3.4,2.8,4.3,2.6,2);
  const banner=(x,y,z,c,ry=0)=>{b.add(0,cyl(.045,.055,2.6,7),'#6a4428',[x,y+1.3,z]);b.add(0,sph(.09,8,6),gold,[x,y+2.66,z],[0,0,0],1,{glow:1});b.add(0,box(.78,.06,.06),gold,[x,y+2.42,z],[0,ry,0]);b.add(0,ext([[-.3,0],[.3,0],[.3,-1.05],[0,-.8],[-.3,-1.05]],.03,.008),c,[x,y+2.4,z],[0,ry,0],1,{g:.35});b.add(0,oct(.13),crys,[x,y+1.95,z+.04],[0,ry,0],[.8,1.25,.5],{flat:1,glow:1})};
  // PREDIOS MESHY (com reserva nos modelos antigos se algum nao carregar)
- const put2=(id,fb,x,y,z,h,ry=0)=>{const m=prop(id,x,y,z,h,ry)||(fb&&prop(fb,x,y,z,h,ry));if(m)s.add(m);return!!m};
- const temCastelo=put2('x_castelo','x_farol',0,.92,-6.4,7.4,0);
- const temFonte=put2('x_fonte',null,0,0,1.6,2.5,0);
- put2('x_estatua','x_arena',-6.6,0,-2.4,4.6,.15);
- put2('x_mercado','x_loja',7.2,0,-1.2,3.4,-.15);
- put2('x_guilda2','x_guilda',-10.0,0,1.8,3.6,.35);
- put2('x_torre2','x_torre',10.6,.15,-3.6,6.8,-.2);
- put2('x_arvore2','x_arvore',5.6,0,-5.2,3.4,-.2);
+ // h = altura final / altura normalizada do modelo (maior dimensao=2; ver assets-meshy/convert_report.json); hfb = h do modelo reserva antigo (altura normalizada=1)
+ const put2=(id,fb,x,y,z,h,ry=0,hfb=h)=>{const m=prop(id,x,y,z,h,ry)||(fb&&prop(fb,x,y,z,hfb,ry));if(m)s.add(m);return!!m};
+ const temCastelo=put2('x_castelo','x_farol',0,.92,-6.4,4.85,0,7.4); // altura final 6.97: topo dentro do quadro, acima do painel Jogue!
+ const temFonte=put2('x_fonte',null,0,0,1.6,1.78,0);
+ put2('x_estatua','x_arena',-6.6,0,-2.4,2.3,.15,4.6);
+ put2('x_mercado','x_loja',7.2,0,-1.2,2.35,-.15,3.4);
+ put2('x_guilda2','x_guilda',-8.8,0,1.2,1.8,.35,3.6);
+ put2('x_torre2','x_torre',9.4,.15,-3.6,3.4,-.2,6.8);
+ put2('x_arvore2','x_arvore',5.6,0,-5.2,2.15,-.2,3.4);
  // escadaria e braseiros do castelo
  for(let i=0;i<6;i++){b.add(0,box(3.1-i*.13,.22,.52,.04),i%2?'#f0dcb0':'#e6d0a0',[0,.08+i*.2,-3.1-i*.4]);b.add(0,box(3.1-i*.13,.05,.06),gold,[0,.19+i*.2,-2.87-i*.4])}
  for(const k of[-1,1]){b.add(0,cyl(.16,.24,.95,9),stone,[k*1.95,.48,-2.9]);b.add(0,lat([[.08,0],[.34,.1],[.42,.3]],12),gold,[k*1.95,.95,-2.9]);b.add(0,sph(.2,10,8),'#ff9a3a',[k*1.95,1.38,-2.9],[0,0,0],[1,1.25,1],{glow:1});b.add(0,sph(.11,8,6),'#ffe08a',[k*1.95,1.52,-2.9],[0,0,0],[1,1.3,1],{glow:1});banner(k*2.6,0,-2.3,k<0?teal:'#d9501a')}
@@ -114,7 +115,7 @@ export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={
  // vegetacao, lampioes, flores e cristais
  for(const [x,z,q]of[[-12,-.6,.9],[-4.4,-5.8,.95],[12.2,-2.6,.9],[12,2.6,.85],[-11.8,3.4,.75],[8.8,3.2,.7],[-8.4,-4.6,.85]])PR.tree(b,x,H(x,z),z,q,r,'#3f8a4a','#5fae52');
  for(const [x,z]of[[-3.6,1.6],[3.6,1.6],[-2.7,-1.5],[2.7,-1.5],[-2.7,4.3],[2.7,4.3]])PR.lantern(b,x,0,z,.85,'#ffe28a');
- for(let i=0;i<20;i++){const x=(r()-.5)*24,z=-6+r()*11;if(Math.hypot(x,z-1.6)<3.9||R(x,z)>.92||Math.abs(x)<1.7&&z<4||[[-6.6,-2.4],[7.2,-1.2],[-10,1.8],[5.6,-5.2]].some(q=>Math.hypot(x-q[0],z-q[1])<2.3))continue;PR.bush(b,x,H(x,z),z,.5,r,'#4a9a4a',['#fff0a0','#ffb0c8','#fff'][i%3])}
+ for(let i=0;i<20;i++){const x=(r()-.5)*24,z=-6+r()*11;if(Math.hypot(x,z-1.6)<3.9||R(x,z)>.92||Math.abs(x)<1.7&&z<4||[[-6.6,-2.4],[7.2,-1.2],[-8.8,1.2],[5.6,-5.2]].some(q=>Math.hypot(x-q[0],z-q[1])<2.3))continue;PR.bush(b,x,H(x,z),z,.5,r,'#4a9a4a',['#fff0a0','#ffb0c8','#fff'][i%3])}
  for(let i=0;i<60;i++){const x=(r()-.5)*25,z=-6.5+r()*12;if(Math.hypot(x,z-1.6)<3.5||R(x,z)>.93)continue;b.add(0,sph(.07,6,5),['#fff','#ffd0e0','#fff0a0','#ff9a5a'][i%4],[x,H(x,z)+.14,z])}
  PR.crystal(b,-4.1,0,-4.7,.8,r,crys,4);PR.crystal(b,3.9,0,-4.9,.7,r,crys,3);
  finish(s,b);
@@ -126,7 +127,7 @@ export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={
  // BALAO colorido (esquerda do ceu)
  {const bb=new Build();bb.add(0,lat([[0,-1.05],[.55,-.85],[.88,-.25],[.84,.42],[.48,.9],[0,1.08]],16),'#e2603f',[0,0,0],[0,0,0],1,{g:.4});bb.add(0,tor(.87,.09,PI*2,20),teal,[0,-.05,0],[PI/2,0,0]);bb.add(0,tor(.62,.07,PI*2,18),gold,[0,.62,0],[PI/2,0,0]);bb.add(0,cone(.3,.4,10),gold,[0,1.2,0]);for(const [x,z]of[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]])bb.add(0,cyl(.02,.02,.85,5),'#6a4428',[x*.8,-1.35,z*.8],[z*.5,0,-x*.5]);bb.add(0,box(.62,.5,.62,.06),'#a8683c',[0,-1.95,0]);bb.add(0,box(.66,.12,.66,.03),gold,[0,-1.72,0]);const bg=new THREE.Group();finish(bg,bb);bg.scale.setScalar(1.15);s.add(bg);ticks.push(t=>{bg.position.set(-6.2+sin(t*.11)*1.1,7.3+sin(t*.7)*.28,-11);bg.rotation.z=sin(t*.5)*.05})}
  // DIRIGIVEL do Evento (direita do ceu, voando devagar)
- {const dg=new THREE.Group(),dm=prop('x_dirigivel',0,-1.6,0,3.2,.25)||prop('x_baleia',0,-1.2,0,2.9,-PI/2);if(dm)dg.add(dm);s.add(dg);ticks.push(t=>{dg.position.set(8.6+sin(t*.14)*.7,6.6+sin(t*.8)*.22,-8.5);dg.rotation.z=sin(t*.6)*.03;dg.rotation.y=sin(t*.14)*.08})}
+ {const dg=new THREE.Group(),dm=prop('x_dirigivel',0,-1.6,0,1.6,.25)||prop('x_baleia',0,-1.2,0,2.9,-PI/2);if(dm)dg.add(dm);s.add(dg);ticks.push(t=>{dg.position.set(8.6+sin(t*.14)*.7,6.6+sin(t*.8)*.22,-8.5);dg.rotation.z=sin(t*.6)*.03;dg.rotation.y=sin(t*.14)*.08})}
  const l=[];for(let j=0;j<520;j++){const x=(r()-.5)*26,z=-8+r()*14;if(R(x,z)>.93||Math.hypot(x,z-1.6)<3.5||Math.abs(x)<1.4&&z<4)continue;l.push([x,H(x,z),z,.8+r()*.7])}const g=grass(s,l,'#5a9a4a');ticks.push(g.tick);
  return{scene:s,tick:t=>ticks.forEach(f=>f(t)),H}}
 // Pedestal para a tela de herói e altar de invocação

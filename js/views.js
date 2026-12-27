@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227i';
-import {HM} from './moves.js?v=20261227i';
-import {FX,castFX,TEX} from './fx.js?v=20261227i';
-import {Build,box,cyl,sph} from './models.js?v=20261227i';
-import {finish} from './world.js?v=20261227i';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227i';
-import {E,ptH,show} from './engine.js?v=20261227i';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227i';
-import {S} from './progress.js?v=20261227i';
-import {sfx} from './audio.js?v=20261227i';
+import {Char,hasMesh} from './models.js?v=20261227j';
+import {HM} from './moves.js?v=20261227j';
+import {FX,castFX,TEX} from './fx.js?v=20261227j';
+import {Build,box,cyl,sph} from './models.js?v=20261227j';
+import {finish} from './world.js?v=20261227j';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227j';
+import {E,ptH,show} from './engine.js?v=20261227j';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227j';
+import {S} from './progress.js?v=20261227j';
+import {sfx} from './audio.js?v=20261227j';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -17,9 +17,9 @@ export class HubView{
  constructor(){const w=hubWorld();this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(46,.5,1,160);this.yaw=0;this.ty=0;this.fx=new FX(this.scene);this.fx.ambient('#ffe9a0',[7,5,18],1);this.poi=HUBPOI.map(([id,n,p])=>({id,n,v:new V(...p)}));this.labels=new Map()}
  enter(){}
  sync(){}
- resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(20.5,23*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()}
+ resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(22.5,25*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()}
  drag(dx){this.ty=Math.max(-.6,Math.min(.6,this.ty-dx*.003))}
- update(dt){const t=E.time;this.w.tick(t);this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*5);const d=this.dist,p=.19+Math.sin(t*.3)*.005,y=this.yaw*.1+Math.sin(t*.17)*.014,X=this.yaw*2.4;this.camera.position.set(X+Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d+2.2,Math.cos(y)*Math.cos(p)*d-1.6);this.camera.lookAt(X,2.7,-1.6);
+ update(dt){const t=E.time;this.w.tick(t);this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*5);const d=this.dist,p=.19+Math.sin(t*.3)*.005,y=this.yaw*.1+Math.sin(t*.17)*.014,X=this.yaw*2.4;this.camera.position.set(X+Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d+2.2,Math.cos(y)*Math.cos(p)*d-1.6);this.camera.lookAt(X,3.0,-1.6);
   this.fx.update(dt,ptH());this.camera.updateMatrixWorld();for(const q of this.poi){const el=this.labels.get(q.id);if(!el)continue;tmp.copy(q.v).project(this.camera);const hw=(el._w||=el.offsetWidth/2),x=Math.max(hw+4,Math.min(E.w-hw-4,(tmp.x*.5+.5)*E.w)),yy=Math.max(56,Math.min(E.h-104,(-tmp.y*.5+.5)*E.h));el.style.transform=`translate(${x-hw}px,${yy}px)`}}
 }
 // ---------------- HERÓI
