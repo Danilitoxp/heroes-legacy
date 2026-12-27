@@ -145,8 +145,11 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.classList.contains('fz')&&e.detail)return;unlock();const [n,...a]=b.dataset.a.split(':');if(!b.classList.contains('off')&&n!='cast')sfx('tap');A[n]?.(...a)});
 // toque e arrasto na cena 3D
 // encaixe na janela: sempre deitado, e reduz a interface quando sobra pouca altura (barras do navegador)
-const FIT={s:1,rot:false};function fit(){const w=innerWidth,h=innerHeight,W=Math.max(w,h),H=Math.min(w,h),a=q('#app').style,k=Math.min(1,H/345,W/710);if(!H)return;FIT.s=k;FIT.rot=h>w;a.inset='0 auto auto 0';a.width=W/k+'px';a.height=H/k+'px';a.transformOrigin='0 0';a.transform=(FIT.rot?`translateX(${w}px) rotate(90deg) `:'')+`scale(${k})`;q('#app').classList.toggle('baixo',!FIT.rot&&h<270)}
-fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(document.documentElement);
+const FIT={s:1,rot:false};
+function fit(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight),W=Math.max(w,h),H=Math.min(w,h),a=q('#app').style,k=Math.min(1,H/345,W/710);if(!H)return;FIT.s=k;FIT.rot=h>w;a.inset='0 auto auto 0';a.width=W/k+'px';a.height=H/k+'px';a.transformOrigin='0 0';a.transform=(FIT.rot?`translateX(${w}px) rotate(90deg) `:'')+`scale(${k})`;q('#app').classList.toggle('baixo',!FIT.rot&&h<270)}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();setTimeout(fit,120);setTimeout(fit,400)});
+window.visualViewport?.addEventListener('resize',fit);
+new ResizeObserver(fit).observe(document.documentElement);
 const xy=e=>FIT.rot?[e.clientY/FIT.s,(innerWidth-e.clientX)/FIT.s]:[e.clientX/FIT.s,e.clientY/FIT.s];
 const fsOk=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const full=()=>{try{const e=document.documentElement;const p=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>toast('Este navegador não permite tela cheia'))}catch{toast('Este navegador não permite tela cheia')}};
