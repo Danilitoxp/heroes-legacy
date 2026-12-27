@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227zi';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227zj';
+import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zj';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
@@ -214,17 +215,22 @@ function floater(L){const B=bonesOf([['root',0,0,0,0],['hips','root',0,.95,0],['
  return{...b.merge(),B,kind:'float',h:1.55}}
 // ---------- aparência alternativa
 export function skinLook(L){const r={};for(const k in L){const v=L[k];r[k]=v;if(typeof v=='string'&&v[0]=='#'&&['main','sec','cape','hoodc','wc','shc','cap','scarf','skirt','plume'].includes(k)){C.set(v);const h={};C.getHSL(h);r[k]='#'+C.setHSL((h.h+.45)%1,Math.min(1,h.s*.9+.08),h.l*.72+.04).getHexString()}}r.trim='#e9f1ff';r.gl=L.gl?'#ff6ad5':L.gl;return r}
+// criaturas do Blender: guardam ossos e malha prontos; a arma em cena continua montada pelo jogo
+const BICHO=new Map();
+function bicho(L,D){const B=bonesOf(D.b),o={main:D.main,glow:D.glow,B,kind:D.kind,h:D.h,bl:1};if(L.R||L.L){const b=new Build(B),X={trim:'#d9b04a',...L};if(L.R)W[L.R](b,'wR',X);if(L.L)W[L.L](b,'wL',X);const w=b.merge();o.extra=w.main;if(w.glow)o.glow2=w.glow}return o}
+export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zj`)).default));cache.delete(id)}
+export const temBicho=id=>BICHO.has(id);
 const cache=new Map();
 const R={human,beast,blob,float:floater};
-export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k)){const L=skin?skinLook(def.look):def.look;const m=MESH.has(def.id)?meshHuman(L,MESH.get(def.id)):R[L.rig||'human'](L);m.L=L;cache.set(k,m)}return cache.get(k)}
+export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k)){const L=skin?skinLook(def.look):def.look;const m=MESH.has(def.id)?meshHuman(L,MESH.get(def.id)):BICHO.has(def.id)?bicho(L,BICHO.get(def.id)):R[L.rig||'human'](L);m.L=L;cache.set(k,m)}return cache.get(k)}
 // ---------- modelos do Meshy: mesma interface de ossos, com a pose A alinhada nas matrizes inversas
 const MESH=new Map();
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 export const hasMesh=id=>MESH.has(id);
-export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zi`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zi`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
+export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zj`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zj`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
 // objetos de cenário do Meshy
 export const PROPS=new Map();
-export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zi`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zi`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
+export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zj`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zj`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
 export function prop(id,x,y,z,h,ry=0){const p=PROPS.get(id);if(!p)return null;const m=new THREE.Mesh(p.g,toon({map:p.t,vertexColors:false,rim:.2}));m.material.side=THREE.DoubleSide;m.position.set(x,y,z);m.scale.setScalar(h);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.userData.keep=1;return m}
 const MH={n:1.95,big:2.15,small:1.6};
 function meshHuman(L,{D,tex}){const H=MH[L.b||'n'],b0=D.bones,p=k=>new V(...b0[k]).multiplyScalar(H),J=Object.fromEntries(Object.keys(b0).map(k=>[k,p(k)])),dn=new V(0,-1,0),al={},len={};
@@ -242,7 +248,7 @@ export class Char{
   const bs=M.B.names.map((n,i)=>{const o=new THREE.Bone();o.name=n;const d=M.B.def[i];o.position.set(d[2],d[3],d[4]);return o});M.B.par.forEach((p,i)=>p>=0&&bs[p].add(bs[i]));this.bones=Object.fromEntries(bs.map((o,i)=>[M.B.names[i],o]));this.rest=Object.fromEntries(bs.map((o,i)=>[M.B.names[i],o.position.clone()]));
   this.root.add(bs[0]);bs[0].updateMatrixWorld(true);this.root.updateMatrixWorld(true);
   const sk=new THREE.Skeleton(bs,M.inv?M.inv.map(m=>m.clone()):M.B.rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z)));this.sk=sk;const mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.bind(sk,new THREE.Matrix4());this.root.add(x);return x};
-  this.mat=M.mesh?toon({map:M.tex,vertexColors:false,rim:.4}):toon();if(M.mesh&&skin)this.mat.userData.u.uHue.value=2.6;this.mesh=mk(M.main,this.mat);this.mesh.castShadow=shadow;this.line=mk(M.main,lineMat);if(M.glow)this.glow=mk(M.glow,glowMat);if(M.extra){this.mat2=toon();const e=mk(M.extra,this.mat2);e.castShadow=shadow;mk(M.extra,lineMat)}
+  this.mat=M.mesh?toon({map:M.tex,vertexColors:false,rim:.4}):toon();if(M.mesh&&skin)this.mat.userData.u.uHue.value=2.6;this.mesh=mk(M.main,this.mat);this.mesh.castShadow=shadow;this.line=mk(M.main,lineMat);if(M.glow)this.glow=mk(M.glow,glowMat);if(M.glow2)mk(M.glow2,glowMat);if(M.extra){this.mat2=toon();const e=mk(M.extra,this.mat2);e.castShadow=shadow;mk(M.extra,lineMat)}
   this.cur={};this.st='idle';this.t=Math.random()*5;this.at=0;this.d=1;this.w=0;this.flash=0;this.yo=0;this.rx=0;this.ry=0;this.sq=1}
  play(s,d=1){if(this.st=='death'&&s!='idle'&&s!='revive')return;if(s=='revive')s='idle';{const q=this.sq0||=seqOf(this.def.id,this.L);if(s=='attack'){this.mi=((this.mi??-1)+1)%q.a.length;this.mv=q.a[this.mi]}else if(s=='tec')this.mv=this.tn==2&&q.t2||q.t;else if(s=='ult')this.mv=q.u;else this.mv=null}this.st=s;this.at=0;this.d=d}
  mode(s){if(['attack','ult','tec','hit','death','win'].includes(this.st)&&this.st!=s&&(this.st=='death'||this.st=='win'||this.at<this.d))return;if(this.st!=s){this.st=s;this.at=0}}
@@ -250,7 +256,7 @@ export class Char{
   const P={},hum=this.M.kind=='human';this.y=0;this.pz=0;this.px=0;this.rX=0;this.rY=0;this.rZ=0;this.SQ=[1,1];const p=Math.min(1,this.at/this.d),ac=this.st=='attack'||this.st=='ult'||this.st=='tec';
   // velocidade no mundo: o corpo inclina ao arrancar e frear, e a capa acompanha
   const g=this.root.position,o=this.gp||=g.clone();if(dt>0){const v=Math.min(9,Math.hypot(g.x-o.x,g.z-o.z)/dt);this.gv=(this.gv||0)+(v-(this.gv||0))*Math.min(1,dt*7);this.ga=v-this.gv;o.copy(g)}
-  POSE[this.M.kind](this,P,this.st,p,this.t);
+  (POSE[this.M.kind]||BPOSE[this.M.kind]||POSE.blob)(this,P,this.st,p,this.t);if(ANIMA[this.def.id]&&this.M.bl)ANIMA[this.def.id](this,P,this.st,p,this.t);
   const B=this.bones,V=this.vel||=Object.fromEntries(Object.keys(B).map(n=>[n,[0,0,0]])),fl=this.mv=='mortal'&&(this.st=='attack'||this.st=='tec'),n=Math.max(1,Math.min(6,Math.ceil(dt/.0085))),h=dt/n,corte=hum&&this.trilha&&ac&&this.mv&&CORTE.has(this.mv)&&p>.3&&p<.82;
   for(let q=0;q<n&&dt>0;q++){for(const k in B){const b=B[k],T=P[k]||Z,v=V[k],[w0,z]=MOLA[k]||MOLA.x,w=w0*(ac||FIRME.has(k)?1:this.st=='death'?.6:.62),r=b.rotation;v[0]+=((T[0]-r.x)*w*w-2*z*w*v[0])*h;v[1]+=((T[1]-r.y)*w*w-2*z*w*v[1])*h;v[2]+=((T[2]-r.z)*w*w-2*z*w*v[2])*h;r.x+=v[0]*h;r.y+=v[1]*h;r.z+=v[2]*h}
    if(corte){this.fita||=new Fita(this);this.fita.ponto(h)}}
