@@ -1,17 +1,17 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227e';
-import {E,show,want,thumb} from './engine.js?v=20261227e';
-import {ic} from './icons.js?v=20261227e';
-import {Hud,img} from './hud.js?v=20261227e';
-import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227e';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227e';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227e';
-import {loadMesh,loadProp} from './models.js?v=20261227e';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227e';
-import * as P from './progress.js?v=20261227e';
-import {S} from './progress.js?v=20261227e';
-import {Sim} from './sim.js?v=20261227e';
-import {sfx,unlock,music,setAudio} from './audio.js?v=20261227e';
+import * as E0 from './engine.js?v=20261227f';
+import {E,show,want,thumb} from './engine.js?v=20261227f';
+import {ic} from './icons.js?v=20261227f';
+import {Hud,img} from './hud.js?v=20261227f';
+import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227f';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227f';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227f';
+import {loadMesh,loadProp} from './models.js?v=20261227f';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227f';
+import * as P from './progress.js?v=20261227f';
+import {S} from './progress.js?v=20261227f';
+import {Sim} from './sim.js?v=20261227f';
+import {sfx,unlock,music,setAudio} from './audio.js?v=20261227f';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -19,7 +19,7 @@ const CN={gold:'Ouro',gems:'Gemas',en:'Energia',tickets:'Selos',ess:'Essência',
 let mapV,hv,sv,bv,hud,cur={n:'hub'},battle=null;
 // menu 2D sobre arte pintada (hub.webp): view minima so para o engine trocar de cena e pausar o canvas
 const hub={enter(){E.pause=true},sync(){},resize(){},update(){}};
-const HUBPOI2=[['campanha','Campanha',50,47],['arena','Arena',23,58],['guilda','Guilda',6,72],['correio','Caixa de Correio',88,82],['fonte','Fonte dos Desejos',45,76],['loja','Mercado',70,74],['invocar','Invocação',13,28],['torre','Torre',54,34],['eventos','Evento',83,30]];
+const HUBPOI2=[['campanha','Campanha',44,52],['arena','Arena',27,74],['guilda','Guilda',4,62],['correio','Caixa de Correio',65,88],['fonte','Fonte dos Desejos',50,82],['loja','Mercado',66,68],['invocar','Invocação',27,36],['torre','Torre',93,66],['eventos','Evento',62,36]];
 let tt;const toast=t=>{const e=q('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)};
 // ---------- componentes
 const stars=(n,m=5)=>`<span class="s stars">${Array.from({length:Math.max(n,m)},(_,i)=>ic(i<n?(n>5?'star6':'star'):'star0')).join('')}</span>`;
@@ -182,7 +182,7 @@ const meshes=async l=>{for(const id of l)try{await loadMesh(id);E0.redo(id);if(c
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...T.map(i=>()=>loadMesh(i)),...CENARIO.map(i=>()=>loadProp(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227e" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227f" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();
