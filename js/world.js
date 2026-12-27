@@ -1,6 +1,6 @@
 // CENÁRIOS 3D: geometria estática fundida em uma malha por cena, com céu, relevo, ambiente animado e luz própria.
 import * as THREE from 'three';
-import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227d';
+import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227e';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(x,y)=>{const s=sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
