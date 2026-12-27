@@ -1,5 +1,5 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic,pic} from './icons.js?v=20261227ze';import {RARC,ELEMS} from './heroes.js?v=20261227ze';import {thumb,want,THREE,E} from './engine.js?v=20261227ze';
+import {ic,pic} from './icons.js?v=20261227zf';import {RARC,ELEMS} from './heroes.js?v=20261227zf';import {thumb,want,THREE,E} from './engine.js?v=20261227zf';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
 // (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.

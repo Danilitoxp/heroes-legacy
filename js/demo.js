@@ -1,10 +1,10 @@
 // DEMONSTRAÇÃO DE HABILIDADES: a arena da batalha com o herói e alvos de treino, repetindo um golpe.
 import * as THREE from 'three';
-import {Sim} from './sim.js?v=20261227ze';
-import {BattleView} from './views.js?v=20261227ze';
-import {HERO} from './heroes.js?v=20261227ze';
-import {WORLDS} from './campaign.js?v=20261227ze';
-import * as P from './progress.js?v=20261227ze';
+import {Sim} from './sim.js?v=20261227zf';
+import {BattleView} from './views.js?v=20261227zf';
+import {HERO} from './heroes.js?v=20261227zf';
+import {WORLDS} from './campaign.js?v=20261227zf';
+import * as P from './progress.js?v=20261227zf';
 const ALI=['allies','ally','me'],DUR={u:4.6,t:3.7,b:2.6};
 class Treino extends Sim{
  constructor(id,k,w){const h=HERO[id],fx=k=='u'?h.ult.fxs:k=='t'?h.tec.fxs:[],aj=fx.some(f=>ALI.includes(f.a)&&f.a!='me')||k=='b'&&h.basic.heal,par=['bento','pipa','grumo'].filter(i=>i!=id).slice(0,2),fo=WORLDS[w].foes;
