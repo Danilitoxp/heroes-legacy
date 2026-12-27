@@ -1,17 +1,17 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227b';
-import {E,show,want,thumb} from './engine.js?v=20261227b';
-import {ic} from './icons.js?v=20261227b';
-import {Hud,img} from './hud.js?v=20261227b';
-import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227b';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227b';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227b';
-import {loadMesh,loadProp} from './models.js?v=20261227b';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227b';
-import * as P from './progress.js?v=20261227b';
-import {S} from './progress.js?v=20261227b';
-import {Sim} from './sim.js?v=20261227b';
-import {sfx,unlock,music,setAudio} from './audio.js?v=20261227b';
+import * as E0 from './engine.js?v=20261227c';
+import {E,show,want,thumb} from './engine.js?v=20261227c';
+import {ic} from './icons.js?v=20261227c';
+import {Hud,img} from './hud.js?v=20261227c';
+import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227c';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227c';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227c';
+import {loadMesh,loadProp} from './models.js?v=20261227c';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227c';
+import * as P from './progress.js?v=20261227c';
+import {S} from './progress.js?v=20261227c';
+import {Sim} from './sim.js?v=20261227c';
+import {sfx,unlock,music,setAudio} from './audio.js?v=20261227c';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -150,13 +150,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 // toque e arrasto na cena 3D
 // encaixe na janela: sempre deitado, e reduz a interface quando sobra pouca altura (barras do navegador)
 const FIT={s:1,rot:false};
+let fitPend=0;
 function fit(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight),W=Math.max(w,h),H=Math.min(w,h),a=q('#app').style,k=Math.min(1,H/345,W/710);if(!H)return;FIT.s=k;FIT.rot=h>w;a.inset='0 auto auto 0';a.width=W/k+'px';a.height=H/k+'px';a.transformOrigin='0 0';a.transform=(FIT.rot?`translateX(${w}px) rotate(90deg) `:'')+`scale(${k})`;q('#app').classList.toggle('baixo',!FIT.rot&&h<270)}
-fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>{fit();setTimeout(fit,120);setTimeout(fit,400)});
-window.visualViewport?.addEventListener('resize',fit);
-new ResizeObserver(fit).observe(document.documentElement);
+// trava horizontal: só reencaixa quando o tamanho estabiliza (rotação do iOS passa por tamanhos intermediários e bugava o layout)
+function fitEstavel(){clearTimeout(fitPend);let lw=0,lh=0,n=0;const passo=()=>{const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);if(w===lw&&h===lh){fit();return}lw=w;lh=h;if(++n<12)fitPend=setTimeout(passo,50);else fit()};passo()}
+fit();addEventListener('resize',fitEstavel);addEventListener('orientationchange',fitEstavel);
+window.visualViewport?.addEventListener('resize',fitEstavel);
+new ResizeObserver(fitEstavel).observe(document.documentElement);
 const xy=e=>FIT.rot?[e.clientY/FIT.s,(innerWidth-e.clientX)/FIT.s]:[e.clientX/FIT.s,e.clientY/FIT.s];
 const fsOk=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const full=()=>{try{const e=document.documentElement;const p=fsOn()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);p?.catch?.(()=>toast('Este navegador não permite tela cheia'))}catch{toast('Este navegador não permite tela cheia')}};
+const travaDeitado=()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch{}};
+const full=()=>{try{const e=document.documentElement;if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);try{screen.orientation?.unlock?.()}catch{}}else{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);Promise.resolve(p).then(travaDeitado).catch(()=>toast('Este navegador não permite tela cheia'))}}catch{toast('Este navegador não permite tela cheia')}};
+document.addEventListener('fullscreenchange',()=>{if(fsOn())travaDeitado();fitEstavel()});
 let dn=null;const cv=q('#cv');addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.fz),input,.scr,.box,.hero'))return;dn={l:xy(e)[0],m:0}});addEventListener('pointermove',e=>{if(!dn)return;const x=xy(e)[0],d=x-dn.l;dn.l=x;dn.m+=Math.abs(d);if(dn.m>5&&!md.firstChild)E.cur?.drag?.(d)});addEventListener('pointerup',e=>{if(!dn)return;const m=dn.m;dn=null;if(m>8||md.firstChild)return;unlock();const z=e.target.closest?.('.fz');if(z){sfx('tap');const[n,...a]=z.dataset.a.split(':');return A[n](...a)}if(E.cur==hub&&cur.n=='hub')hub.pick(...xy(e))&&sfx('up');else if(E.cur==hv)hv.act()});addEventListener('pointercancel',()=>dn=null);
 // rolagem própria quando o jogo está girado (aparelho em pé)
 {let g=null,raf=0;const find=(e,v)=>{for(let n=e;n&&n.id!='app';n=n.parentElement){const s=getComputedStyle(n);if(v?/auto|scroll/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+2:/auto|scroll/.test(s.overflowX)&&n.scrollWidth>n.clientWidth+2)return n}return null};
@@ -175,7 +180,7 @@ const meshes=async l=>{for(const id of l)try{await loadMesh(id);E0.redo(id);if(c
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...T.map(i=>()=>loadMesh(i)),...CENARIO.map(i=>()=>loadProp(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}hub=new HubView();bar(80);await nap();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227b" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227c" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();
