@@ -1,30 +1,25 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227h';
-import {HM} from './moves.js?v=20261227h';
-import {FX,castFX,TEX} from './fx.js?v=20261227h';
-import {Build,box,cyl,sph} from './models.js?v=20261227h';
-import {finish} from './world.js?v=20261227h';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227h';
-import {E,ptH,show} from './engine.js?v=20261227h';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227h';
-import {S} from './progress.js?v=20261227h';
-import {sfx} from './audio.js?v=20261227h';
+import {Char,hasMesh} from './models.js?v=20261227i';
+import {HM} from './moves.js?v=20261227i';
+import {FX,castFX,TEX} from './fx.js?v=20261227i';
+import {Build,box,cyl,sph} from './models.js?v=20261227i';
+import {finish} from './world.js?v=20261227i';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227i';
+import {E,ptH,show} from './engine.js?v=20261227i';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227i';
+import {S} from './progress.js?v=20261227i';
+import {sfx} from './audio.js?v=20261227i';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
 export class HubView{
- constructor(){const w=hubWorld();this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(46,.5,1,160);this.yaw=0;this.ty=0;this.fx=new FX(this.scene);this.fx.ambient('#ffe9a0',[7,5,18],1);this.ch=[];this.key='';this.poi=HUBPOI.map(([id,n,p])=>({id,n,v:new V(...p)}));this.labels=new Map()}
- enter(){this.sync()}
- sync(){const ids=S.team.filter(Boolean),k=ids.map(i=>i+(S.skin[i]?.on||0)+hasMesh(i)).join();if(k==this.key)return;this.key=k;this.ch.forEach(c=>c.dispose());this.ch=ids.map((id,i)=>{const c=new Char(HERO[id],{skin:S.skin[id]?.on});const a=[[0,4.35],[-2.65,2.7],[2.65,2.7],[-1.95,-.55],[1.95,-.55]][i];c.root.position.set(a[0],.1,a[1]);c.hm=a;c.id=id;c.wt=2+Math.random()*5;c.tg=null;this.scene.add(c.root);return c})}
+ constructor(){const w=hubWorld();this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(46,.5,1,160);this.yaw=0;this.ty=0;this.fx=new FX(this.scene);this.fx.ambient('#ffe9a0',[7,5,18],1);this.poi=HUBPOI.map(([id,n,p])=>({id,n,v:new V(...p)}));this.labels=new Map()}
+ enter(){}
+ sync(){}
  resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(20.5,23*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()}
- drag(dx){this.ty=Math.max(-1,Math.min(1,this.ty-dx*.0045))}
- pick(x,y){let b=null,m=46;for(const c of this.ch){tmp.copy(c.root.position);tmp.y+=c.height*.55;tmp.project(this.camera);const d=Math.hypot((tmp.x*.5+.5)*E.w-x,(-tmp.y*.5+.5)*E.h-y);if(d<m){m=d;b=c}}if(b){b.play('ult',1.25);this.fx.ring(b.root.position.x,b.root.position.z,1.2,ELEMS[b.def.e].c)}return b}
- update(dt){const t=E.time;this.w.tick(t);this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*6);const d=this.dist,p=.2+Math.sin(t*.3)*.006,y=this.yaw*.12+Math.sin(t*.17)*.018,X=this.yaw*4.4;this.camera.position.set(X+Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d+2.2,Math.cos(y)*Math.cos(p)*d-1.4);this.camera.lookAt(X,2.55,-1.4);
-  for(const c of this.ch){const r=c.root;c.wt-=dt;if(c.wt<=0){if(c.tg){c.tg=null;c.wt=3+Math.random()*6}else if(Math.random()<.3){c.play(Math.random()<.5?'attack':'win',.9);c.wt=2.4}else{const a=Math.random()*6.28,q=2.35+Math.random()*.9;c.tg=[Math.sin(a)*q,1.2+Math.cos(a)*q];c.wt=5}}
-   if(c.st=='win'&&c.at>2){c.st='idle'}let f=Math.atan2(this.camera.position.x-r.position.x,this.camera.position.z-r.position.z)*.6;if(c.tg){const dx=c.tg[0]-r.position.x,dz=c.tg[1]-r.position.z,l=Math.hypot(dx,dz);if(l<.12){c.tg=null;c.wt=3+Math.random()*5}else{r.position.x+=dx/l*dt*1.1;r.position.z+=dz/l*dt*1.1;f=Math.atan2(dx,dz);c.mode('run')}}else if(c.st=='run')c.mode('idle');
-   for(const o of this.ch)if(o!=c){const dx=r.position.x-o.root.position.x,dz=r.position.z-o.root.position.z,l=Math.hypot(dx,dz);if(l<.95&&l>0){r.position.x+=dx/l*(.95-l)*dt*3;r.position.z+=dz/l*(.95-l)*dt*3}}
-   r.rotation.y+=wrap(f-r.rotation.y)*Math.min(1,dt*6);c.update(dt*(c.st=='run'?.7:1))}
+ drag(dx){this.ty=Math.max(-.6,Math.min(.6,this.ty-dx*.003))}
+ update(dt){const t=E.time;this.w.tick(t);this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*5);const d=this.dist,p=.19+Math.sin(t*.3)*.005,y=this.yaw*.1+Math.sin(t*.17)*.014,X=this.yaw*2.4;this.camera.position.set(X+Math.sin(y)*Math.cos(p)*d,Math.sin(p)*d+2.2,Math.cos(y)*Math.cos(p)*d-1.6);this.camera.lookAt(X,2.7,-1.6);
   this.fx.update(dt,ptH());this.camera.updateMatrixWorld();for(const q of this.poi){const el=this.labels.get(q.id);if(!el)continue;tmp.copy(q.v).project(this.camera);const hw=(el._w||=el.offsetWidth/2),x=Math.max(hw+4,Math.min(E.w-hw-4,(tmp.x*.5+.5)*E.w)),yy=Math.max(56,Math.min(E.h-104,(-tmp.y*.5+.5)*E.h));el.style.transform=`translate(${x-hw}px,${yy}px)`}}
 }
 // ---------------- HERÓI

@@ -262,4 +262,4 @@ export function descPas(p){const v=pc(p.v);return{stat:`+${v} de ${SN[p.s]}.`,lo
 
 // Heróis com modelo do Meshy (arquivos em js/m/<id>.js e .webp). Os demais usam o modelo montado pelo jogo.
 export const MESHY=HEROES.map(h=>h.id);
-export const CENARIO=['x_farol','x_arvore','x_arena','x_torre','x_loja','x_guilda','x_baleia'];
+export const CENARIO=['x_castelo','x_fonte','x_estatua','x_mercado','x_guilda2','x_torre2','x_arvore2','x_dirigivel','x_farol','x_arvore','x_arena','x_torre','x_loja','x_guilda','x_baleia'];
