@@ -1,17 +1,17 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227q';
-import {E,show,want,thumb} from './engine.js?v=20261227q';
-import {ic,pic} from './icons.js?v=20261227q';
-import {Hud,img} from './hud.js?v=20261227q';
-import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227q';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227q';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227q';
-import {loadMesh,loadProp} from './models.js?v=20261227q';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227q';
-import * as P from './progress.js?v=20261227q';
-import {S} from './progress.js?v=20261227q';
-import {Sim} from './sim.js?v=20261227q';
-import {sfx,unlock,music,setAudio} from './audio.js?v=20261227q';
+import * as E0 from './engine.js?v=20261227r';
+import {E,show,want,thumb} from './engine.js?v=20261227r';
+import {ic,pic} from './icons.js?v=20261227r';
+import {Hud,img} from './hud.js?v=20261227r';
+import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227r';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227r';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227r';
+import {loadMesh,loadProp} from './models.js?v=20261227r';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227r';
+import * as P from './progress.js?v=20261227r';
+import {S} from './progress.js?v=20261227r';
+import {Sim} from './sim.js?v=20261227r';
+import {sfx,unlock,music,setAudio} from './audio.js?v=20261227r';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -23,7 +23,7 @@ let menuAberto=false; // painel lateral: comeca fechado e fecha ao sair do hub
 let tt;const toast=t=>{const e=q('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)};
 // ---------- componentes
 const stars=(n,m=5)=>`<span class="s stars">${Array.from({length:Math.max(n,m)},(_,i)=>ic(i<n?(n>5?'star6':'star'):'star0')).join('')}</span>`;
-const heroCard=(id,a,o={})=>{const h=HERO[id],own=S.heroes[id];return `<button class="hc ${own||o.any?'':'no'} ${o.sel?'sel':''}" style="--c:${RARC[h.r]}" data-a="${a}" aria-label="${h.n}, ${RAR[h.r]}">${img(id)}<span class="l">${own&&!o.any?'Nv'+own.lv:''}</span><span class="e">${ic(h.e)}</span>${stars(own&&!o.any?P.starOf(id):h.r,0)}<span class="n">${h.n}</span>${own||o.any?'':'<span class="lk">'+ic('lock')+'</span>'}${o.dot?'<span class="d"></span>':''}</button>`};
+const heroCard=(id,a,o={})=>{const h=HERO[id],own=S.heroes[id];return `<button class="hc ${own||o.any?'':'no'} ${o.sel?'sel':''}" style="--c:${RARC[h.r]}" data-a="${a}" aria-label="${h.n}, ${RAR[h.r]}">${img(id)}<span class="l">${own&&!o.any?'Nv'+own.lv:''}</span><span class="e">${ic(h.e)}</span>${stars(own&&!o.any?P.starOf(id):h.r,0)}<span class="n${h.n.length>9?' longo':''}">${h.n}</span>${own||o.any?'':'<span class="lk">'+ic('lock')+'</span>'}${o.dot?'<span class="d"></span>':''}</button>`};
 const gearCard=(g,a)=>`<button class="gi" style="--c:${RARC[g.r]}" data-a="${a}" aria-label="${P.SLOTS[g.s]} ${RAR[g.r]}">${ic('s'+g.s)}${g.e?`<span class="p">+${g.e}</span>`:''}<span class="q">Nv ${g.p}</span>${g.by?img(g.by):''}</button>`;
 const curBar=(l=['en','gold','gems'],x='')=>`<div class="cur">${l.map(k=>`<button data-a="info:${k}" aria-label="${CN[k]}">${pic(k)}<span data-c="${k}">${curV(k)}</span><i class="pl">${pic('mais')}</i></button>`).join('')}${x}</div>`;
 const curV=k=>k=='en'?`${S.en}/${P.enMax()}`:fmt(S[k]);
@@ -44,7 +44,7 @@ const SC={
  hub(){if(E.cur!=hub)show(hub);E.pause=false;music('hub');const d=dots(),av=S.team.find(Boolean)||'kaena',anyDot=d.herois||d.missoes||d.invocar;
   ui.innerHTML=`${hub.poi.map(({id,n})=>`<button class="poi ${id=='campanha'?'main':''}" data-poi="${id}" data-a="go:${id}" aria-label="${n}"><b class="${d[id]?'dot':''}">${n}</b></button>`).join('')}
   <div class="top"><button class="prof" data-a="perfil" aria-label="Perfil"><span class="av">${img(av)}</span><span class="lv">${S.lv}</span><span class="plate"><span class="nm">${esc(S.name)}</span><span class="xp"><b style="width:${Math.min(100,S.xp/P.xpNeed(S.lv)*100)}%"></b></span><span class="vip">VIP 0</span></span></button>${curBar(['en','gold','gems'],`<button class="dol" data-a="go:loja" aria-label="Mercado">${pic('dolar')}</button>`)}</div>
-  <div class="menuLateral ${menuAberto?'aberto':''}" id="menuLateral"><button class="menuSeta" data-a="menu" aria-label="${menuAberto?'Fechar menu':'Abrir menu'}" aria-expanded="${menuAberto}"><span class="seta"></span>${anyDot?'<i class="mdot"></i>':''}</button><nav class="menuPainel" aria-label="Menu principal"><button data-a="go:herois" class="${d.herois?'dot':''}">${ic('heroes')}Heróis</button><button data-a="go:bolsa">${ic('gear')}Itens</button><button data-a="go:missoes" class="${d.missoes?'dot':''}">${ic('quest')}Missões</button><button data-a="go:invocar" class="${d.invocar?'dot':''}">${ic('summon')}Invocar</button><button data-a="go:campanha">${ic('camp')}Campanha</button></nav></div>`;hub.labels=new Map([...ui.querySelectorAll('[data-poi]')].map(el=>[el.dataset.poi,el]))},
+  <div class="menuLateral ${menuAberto?'aberto':''}" id="menuLateral"><button class="menuSeta" data-a="menu" aria-label="${menuAberto?'Fechar menu':'Abrir menu'}" aria-expanded="${menuAberto}"><svg class="setaBaixo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8 9 8-9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${anyDot?'<i class="mdot"></i>':''}</button><nav class="menuPainel" aria-label="Menu principal"><button data-a="go:herois" class="${d.herois?'dot':''}">${ic('heroes')}Heróis</button><button data-a="go:bolsa">${ic('gear')}Itens</button><button data-a="go:missoes" class="${d.missoes?'dot':''}">${ic('quest')}Missões</button><button data-a="go:invocar" class="${d.invocar?'dot':''}">${ic('summon')}Invocar</button><button data-a="go:campanha">${ic('camp')}Campanha</button></nav></div>`;hub.labels=new Map([...ui.querySelectorAll('[data-poi]')].map(el=>[el.dataset.poi,el]))},
  campanha(w){E.pause=false;const cw=Math.min(4,S.prog/50|0);if(w===undefined||w===null)w=cw;w=+w;cur.arg=w;const x=WORLDS[w],k=w+':'+S.prog+':'+S.team.find(Boolean);if(!mapV||mapV.dead||mapV.key!=k){mapV=new MapView(w);mapV.key=k;show(mapV)}else if(E.cur!=mapV)show(mapV);let n=0;for(let g=w*50;g<w*50+50;g++)n+=S.stars[g]||0;const nx=S.prog-w*50;
   ui.innerHTML=`<div class="trilha">${x.ch.map((c,ci)=>{const b=w*50+ci*5;return `<div class="placa ${b>S.prog?'lk':''}" data-x="${ci*5+.35}"><b>${ci+1}. ${c}</b>${b<=S.prog&&SCENES[w+'-'+ci]?`<button data-a="rever:${w}-${ci}" aria-label="Rever a história de ${c}">${ic('mago')}</button>`:''}</div>`}).join('')}${Array.from({length:50},(_,i)=>{const g=w*50+i,s=S.stars[g]||0,lk=g>S.prog,bs=i%5==4;return `<button class="fz ${lk?'lk':''} ${g==S.prog?'nw':''} ${bs?'bs':''}" data-i="${i}" data-a="${lk?'lockf':'fase:'+g}" aria-label="Fase ${stageName(g)}${lk?', trancada':''}"><b>${(i/5|0)+1}-${i%5+1}</b>${s?`<span>${[0,1,2].map(k=>ic(k<s?'star':'star0')).join('')}</span>`:''}${g==S.prog?'<i class="seta"></i>':''}</button>`}).join('')}</div>
   ${head(x.n,['en','gold','gems']).replace('<header>','<header class="tr">')}<div class="tot">${ic('star')}<b>${n}/150</b><small>Estrelas</small></div>
@@ -185,7 +185,7 @@ let hubReconstruir=0;const propAtrasado=()=>{if(!hub||battle||cur.n!='hub')retur
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();hub=new HubView();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub?.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);S.team.filter(Boolean).forEach(id=>E0.want(id));show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227q" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227r" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();
