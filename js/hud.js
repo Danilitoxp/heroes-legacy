@@ -1,10 +1,11 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic,pic} from './icons.js?v=20261227zg';import {RARC,ELEMS} from './heroes.js?v=20261227zg';import {thumb,want,THREE,E} from './engine.js?v=20261227zg';
+import {ic,pic} from './icons.js?v=20261227zh';import {RARC,ELEMS} from './heroes.js?v=20261227zh';import {thumb,want,THREE,E} from './engine.js?v=20261227zh';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
 // (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.
 const GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // 1x1 transparente VALIDO (o antigo era truncado: imagem quebrada pintava o cartao)
 export const img=(id,big=0)=>(want(id,big),`<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||GIF}">`);
+const EST={stun:'e-tonto',taunt:'e-provoca',silence:'e-silencio',slow:'e-lento',defDn:'e-fraco',burn:'h-chama',poison:'h-veneno',freeze:'h-gelo',atkUp:'h-subir',haste:'h-linha',defUp:'h-escudo',hot:'h-cura',shield:'h-escudo'};
 export class Hud{
  constructor(el){this.el=el;this.b=[];this.n=[]}
  clear(){this.el.innerHTML='';this.b=[];this.n=[];this.boss=null;this.pc=new Map()}
@@ -28,11 +29,13 @@ export class Hud{
  cut(u){this.el.querySelector('.cut')?.remove();const e=$(`<div class="cut" style="--c:${ELEMS[u.el].c}">${img(u.def.id)}<div><small>${u.def.n}</small>${u.def.ult.n}</div></div>`);this.el.append(e);setTimeout(()=>e.remove(),1150)}
  // contador e moldura de vida dos alvos enquanto mira
  alvos(S){const n=S?S.size:-1;if(n!=this._na){this._na=n;let e=this.el.querySelector('.nalvo');if(n<0)e?.remove();else{if(!e){e=$('<div class="nalvo"></div>');this.el.append(e)}const al=n&&[...S].every(o=>!o.u.side);e.className='nalvo'+(n?al?' cura':'':' zero');e.textContent=n?`${n} ${al?(n>1?'aliados':'aliado'):(n>1?'inimigos na mira':'inimigo na mira')}`:'Nenhum inimigo na mira'}}for(const o of this.b){const q=!!S?.has(o);if(q!=o._al){o._al=q;o.el.classList.toggle('alvo',q)}}}
+ // balão de fala que acompanha o herói
+ balao(o,t,d){this.bl?.e.remove();const e=$(`<div class="fbl"><span></span></div>`);e.firstChild.textContent=t;this.lay.append(e);this.bl={o,e,t:d}}
  charge(u){this.ch=u}
  broke(){this.ch=null;this.flashT('Quebrado!')}
- frame(V,dt){const cam=V.camera,W=E.w,H=E.h;for(const o of this.b){const u=o.u;if(u.dead)continue;const r=o.c.root.position;v.set(r.x,o.c.height+.22,r.z).project(cam);o.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;const k=u.hp/u.max;if(k!=o._h){o._h=k;o.hb.style.transform=`scaleX(${k})`;o.el.classList.toggle('cheia',k>.995)}const s=Math.min(1,u.sh/u.max);if(s!=o._s){o._s=s;o.sb.style.transform=`scaleX(${s})`}if(o.eb&&u.en!=o._e){o._e=u.en;o.eb.style.transform=`scaleX(${u.en/100})`}}
+ frame(V,dt){const cam=V.camera,W=E.w,H=E.h;if(this.bl){const b=this.bl;b.t-=dt;if(b.t<=0||b.o.u.dead){b.e.remove();this.bl=null}else{const r=b.o.c.root.position;v.set(r.x,b.o.c.height+.5,r.z).project(cam);const w2=b.e.offsetWidth/2+8;b.e.style.transform=`translate(${Math.max(w2,Math.min(W-w2,(v.x*.5+.5)*W))}px,${Math.max(40,(-v.y*.5+.5)*H)}px)`}}for(const o of this.b){const u=o.u;if(u.dead)continue;const r=o.c.root.position;v.set(r.x,o.c.height+.22,r.z).project(cam);o.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;const k=u.hp/u.max;if(k!=o._h){o._h=k;o.hb.style.transform=`scaleX(${k})`;o.el.classList.toggle('cheia',k>.995)}{let k='';for(const n in u.st)if(u.st[n]&&EST[n])k+=n+' ';if(u.sh>0)k+='shield ';if(k!=o._e){o._e=k;let x=o.el.querySelector('em');if(!x){x=document.createElement('em');o.el.append(x)}x.innerHTML=k.trim().split(' ').filter(Boolean).slice(0,3).map(n=>`<img src="ui/${EST[n]}.webp?v=20261227zh" alt="">`).join('')}}const s=Math.min(1,u.sh/u.max);if(s!=o._s){o._s=s;o.sb.style.transform=`scaleX(${s})`}if(o.eb&&u.en!=o._e){o._e=u.en;o.eb.style.transform=`scaleX(${u.en/100})`}}
   for(let i=0;i<this.n.length;i++){const n=this.n[i];n.t-=dt;if(n.t<=0){n.e.remove();this.n.splice(i--,1);continue}v.copy(n.p).project(cam);n.e.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`}
-  for(const p of this.pc.values()){const u=p.u,k=u.hp/u.max;if(k!=p.k){p.k=k;p.h.style.transform=`scaleX(${k})`}if(u.en!=p.e){p.e=u.en;p.m.style.transform=`scaleX(${u.en/100})`}const rd=this.sim.ready(u)&&this.sim.state=='fight';if(rd!=p.rd){p.rd=rd;p.c.classList.toggle('rd',rd);if(rd)V.onReady?.()}if(u.dead!=p.d){p.d=u.dead;p.c.classList.toggle('dd',u.dead)}}
+  for(const p of this.pc.values()){const u=p.u,k=u.hp/u.max;if(k!=p.k){p.k=k;p.h.style.transform=`scaleX(${k})`;p.c.classList.toggle('mal',k>0&&k<.32)}if(u.en!=p.e){p.e=u.en;p.m.style.transform=`scaleX(${u.en/100})`}const rd=this.sim.ready(u)&&this.sim.state=='fight';if(rd!=p.rd){p.rd=rd;p.c.classList.toggle('rd',rd);if(rd)V.pronto?.()}if(u.dead!=p.d){p.d=u.dead;p.c.classList.toggle('dd',u.dead)}}
   const B=this.boss;if(B){const u=B.o.u;B.h.style.transform=`scaleX(${Math.max(0,u.hp/u.max)})`;const c=u.ch;if(!!c!=B.on){B.on=!!c;B.k.hidden=!c;if(c)B.kt.textContent={summon:'Vai invocar reforços. Quebre!',shell:'Vai endurecer a carapaça. Quebre!',freeze:'Vai congelar a equipe. Quebre!',meteor:'Vai lançar meteoros. Quebre!',void:'Vai roubar sua energia. Quebre!'}[u.mech]||'Ataque carregado. Quebre!'}if(c)B.kb.style.transform=`scaleX(${Math.max(0,c.brk/c.max)})`}
   const t=Math.max(0,Math.ceil(this.sim.limit-this.sim.t)),q=`${t/60|0}:${String(t%60).padStart(2,'0')}`,w=`${this.w[0]+1}/${this.w[1]}`;if(q!=this._t)this.ti.textContent=this._t=q;if(w!=this._w)this.on.textContent=this._w=w}
 }
