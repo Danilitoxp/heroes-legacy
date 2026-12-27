@@ -1,19 +1,19 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227zd';
-import {E,show,want,thumb} from './engine.js?v=20261227zd';
-import {ic,pic} from './icons.js?v=20261227zd';
-import {DemoView} from './demo.js?v=20261227zd';
-import {Hud,img} from './hud.js?v=20261227zd';
-import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227zd';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227zd';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227zd';
-import {loadMesh,loadProp} from './models.js?v=20261227zd';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227zd';
-import * as P from './progress.js?v=20261227zd';
-import {S} from './progress.js?v=20261227zd';
-import * as R from './runas.js?v=20261227zd';
-import {Sim} from './sim.js?v=20261227zd';
-import {sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227zd';
+import * as E0 from './engine.js?v=20261227ze';
+import {E,show,want,thumb} from './engine.js?v=20261227ze';
+import {ic,pic} from './icons.js?v=20261227ze';
+import {DemoView} from './demo.js?v=20261227ze';
+import {Hud,img} from './hud.js?v=20261227ze';
+import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227ze';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227ze';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227ze';
+import {loadMesh,loadProp} from './models.js?v=20261227ze';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227ze';
+import * as P from './progress.js?v=20261227ze';
+import {S} from './progress.js?v=20261227ze';
+import * as R from './runas.js?v=20261227ze';
+import {Sim} from './sim.js?v=20261227ze';
+import {sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227ze';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -28,7 +28,7 @@ const stars=(n,m=5)=>`<span class="s stars">${Array.from({length:Math.max(n,m)},
 const heroCard=(id,a,o={})=>{const h=HERO[id],own=S.heroes[id];return `<button class="hc ${own||o.any?'':'no'} ${o.sel?'sel':''}" style="--c:${RARC[h.r]}" data-a="${a}" aria-label="${h.n}, ${RAR[h.r]}">${img(id)}<span class="l">${own&&!o.any?'Nv'+own.lv:''}</span><span class="e">${ic(h.e)}</span>${stars(own&&!o.any?P.starOf(id):h.r,0)}<span class="n${h.n.length>9?' longo':''}">${h.n}</span>${own||o.any?'':'<span class="lk">'+ic('lock')+'</span>'}${o.dot?'<span class="d"></span>':''}</button>`};
 const gearCard=(g,a)=>`<button class="gi" style="--c:${RARC[g.r]}" data-a="${a}" aria-label="${P.SLOTS[g.s]} ${RAR[g.r]}">${ic('s'+g.s)}${g.e?`<span class="p">+${g.e}</span>`:''}<span class="q">Nv ${g.p}</span>${g.by?img(g.by):''}</button>`;
 // peças pintadas da tela de heróis (ui/*.webp, modeladas no Blender)
-const uic=n=>`<img class="uic" src="ui/${n}.webp?v=20261227zd" alt="" draggable="false">`;
+const uic=n=>`<img class="uic" src="ui/${n}.webp?v=20261227ze" alt="" draggable="false">`;
 const glifo=l=>{const t=l.map(f=>f.st?.[0]).filter(Boolean),a=l.map(f=>f.a),h=(...x)=>x.some(k=>t.includes(k));return l.some(f=>f.heal)||h('hot')?'cura':h('burn')?'chama':h('freeze','slow')?'gelo':h('poison')?'veneno':l.some(f=>f.sh)||h('defUp','taunt')?'escudo':h('haste','atkUp')?'subir':h('stun','silence')?'raio':a.includes('line')?'linha':a.some(x=>['aoe','around','all','rand'].includes(x))?'area':'golpe'};
 const glifoP=p=>p.p=='stat'?{atk:'golpe',hp:'coracao',def:'escudo',crit:'olho',spd:'linha'}[p.s]||'subir':{lowAtk:'chama',regen:'coracao',startEn:'raio',healUp:'cura',thorns:'escudo',execute:'olho',revive:'coracao',auraSpd:'subir',auraDef:'escudo',auraRegen:'cura',dot:'veneno',startSh:'escudo',vamp:'coracao',killEn:'raio',killHeal:'cura'}[p.p]||'subir';
 // vaga hexagonal: item com a cor da raridade; "+" verde = há item livre na bolsa; "+" âmbar = ainda não tem
@@ -318,9 +318,9 @@ let hubReconstruir=0;const propAtrasado=()=>{if(!hub||battle||cur.n!='hub')retur
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),()=>loadProp('x_bau'),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();hub=new HubView();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub?.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);S.team.filter(Boolean).forEach(id=>E0.want(id));show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227zd" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227ze" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 // adianta as peças da tela de heróis para ela abrir pronta
-setTimeout(()=>['fundo-escuro','quadro','moldura','cartao','pedra','engrenagem','seta','fechar','divisor',...[0,1,2,3,4,5].map(i=>'hex'+i),...['garra','broto','casco','olho','brasa','raiz'].map(i=>'g-'+i),'hex6','auto','emblema','conta','play',...['golpe','area','linha','cura','escudo','chama','gelo','veneno','raio','olho','coracao','subir'].map(i=>'h-'+i),...['runas','atributos','poderes','itens','trajes','historia'].map(i=>'i-'+i),...Object.keys(CLASSES).map(i=>'c-'+i)].forEach(n=>{new Image().src=`ui/${n}.webp?v=20261227zd`}),5000);
+setTimeout(()=>['fundo-escuro','quadro','moldura','cartao','pedra','engrenagem','seta','fechar','divisor',...[0,1,2,3,4,5].map(i=>'hex'+i),...['garra','broto','casco','olho','brasa','raiz'].map(i=>'g-'+i),'hex6','auto','emblema','conta','play',...['golpe','area','linha','cura','escudo','chama','gelo','veneno','raio','olho','coracao','subir'].map(i=>'h-'+i),...['runas','atributos','poderes','itens','trajes','historia'].map(i=>'i-'+i),...Object.keys(CLASSES).map(i=>'c-'+i)].forEach(n=>{new Image().src=`ui/${n}.webp?v=20261227ze`}),5000);
 boot();
