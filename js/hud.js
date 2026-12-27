@@ -1,17 +1,14 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic} from './icons.js?v=20261227o';import {RARC,ELEMS,HERO} from './heroes.js?v=20261227o';import {thumb,want,THREE,E} from './engine.js?v=20261227o';
+import {ic,pic} from './icons.js?v=20261227q';import {RARC,ELEMS} from './heroes.js?v=20261227q';import {thumb,want,THREE,E} from './engine.js?v=20261227q';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
-// foto do herói = retrato pintado (retratos/<id>.webp); inimigos/NPCs seguem com o retrato 3D.
-// se o retrato pintado falhar, volta ao retrato 3D antigo (data-th + want).
+// foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
+// (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.
 const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
-export const img=(id,big=0)=>HERO[id]
- ?`<img alt="" loading="lazy" decoding="async" data-fb="${id}${big?'!':''}" src="retratos/${id}.webp?v=20261227o">`
- :(want(id,big),`<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||GIF}">`);
-document.addEventListener('error',e=>{const i=e.target,k=i?.dataset?.fb;if(!k)return;delete i.dataset.fb;const big=k.endsWith('!'),id=big?k.slice(0,-1):k;i.dataset.th=k;i.src=thumb(id,big)||GIF;want(id,big)},true);
+export const img=(id,big=0)=>(want(id,big),`<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||GIF}">`);
 export class Hud{
  constructor(el){this.el=el;this.b=[];this.n=[]}
  clear(){this.el.innerHTML='';this.b=[];this.n=[];this.boss=null;this.pc=new Map()}
- start(sim,o){this.clear();this.sim=sim;this.o=o;this.el.innerHTML=`<div class="lay"></div><div class="bt"><button class="rb" data-a="pause" aria-label="Pausar">${ic('pause')}</button><div class="md"><span>${o.title}</span><br><small class="ti"></small></div><button class="rb au" data-a="auto">Auto</button><button class="rb" data-a="speed">1x</button></div><div class="cards"></div><div class="loot"><span>${ic('gold')}<b class="lg">0</b></span><span>${ic('chest')}<b class="lc">0</b></span></div>`;this.G=this.C=0;
+ start(sim,o){this.clear();this.sim=sim;this.o=o;this.el.innerHTML=`<div class="lay"></div><div class="bt"><button class="rb" data-a="pause" aria-label="Pausar">${ic('pause')}</button><div class="md"><span>${o.title}</span><br><small class="ti"></small></div><button class="rb au" data-a="auto">Auto</button><button class="rb" data-a="speed">1x</button></div><div class="cards"></div><div class="loot"><span>${pic('gold')}<b class="lg">0</b></span><span>${pic('chest')}<b class="lc">0</b></span></div>`;this.G=this.C=0;
   this.lay=this.el.querySelector('.lay');this.ti=this.el.querySelector('.ti');this.cards=this.el.querySelector('.cards');this.w=[0,1];
   for(const u of sim.units.filter(u=>!u.side)){const c=$(`<button class="pc" style="--c:${RARC[u.def.r]}" data-a="cast:${u.id}" aria-label="${u.def.n}: ${u.def.ult.n}"><span class="im">${img(u.def.id)}</span><span class="e">${ic(u.el)}</span><span class="h"><b></b></span><span class="m"><b></b></span></button>`);this.cards.append(c);this.pc.set(u.id,{c,u,h:c.querySelector('.h b'),m:c.querySelector('.m b')})}
   this.modes(o.auto,o.spd)}
@@ -24,7 +21,7 @@ export class Hud{
  wave(i,n){this.w=[i,n];const boss=this.sim.units.find(u=>u.boss);this.flashT(boss?'Chefe!':n>1?`Onda ${i+1}`:'Lutar!')}
  clearWave(){this.flashT('Avante!')}
  gold(n){this.G+=n;const e=this.el.querySelector('.lg');if(e)e.textContent=this.G.toLocaleString('pt-BR')}
- chest(x,y){const e=$(`<div class="fc">${ic('chest')}</div>`);e.style.transform=`translate(${x}px,${y}px)`;this.el.append(e);const t=this.el.querySelector('.loot');requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${(t?.offsetLeft||20)+70}px,${(t?.offsetTop||60)+6}px) scale(.6)`}));setTimeout(()=>{e.remove();this.C++;const c=this.el.querySelector('.lc');if(c){c.textContent=this.C;c.parentElement.animate?.([{transform:'scale(1.35)'},{transform:'none'}],250)}},560)}
+ chest(x,y){const e=$(`<div class="fc">${pic('chest','medio')}</div>`);e.style.transform=`translate(${x}px,${y}px)`;this.el.append(e);const t=this.el.querySelector('.loot');requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${(t?.offsetLeft||20)+70}px,${(t?.offsetTop||60)+6}px) scale(.6)`}));setTimeout(()=>{e.remove();this.C++;const c=this.el.querySelector('.lc');if(c){c.textContent=this.C;c.parentElement.animate?.([{transform:'scale(1.35)'},{transform:'none'}],250)}},560)}
  wipe(){const e=$('<div class="wipe"></div>');this.el.append(e);setTimeout(()=>e.remove(),900)}
  bossIntro(u,i,n){this.w=[i,n];const e=$(`<div class="bint" style="--c:${ELEMS[u.el].c}"><i></i><i></i>${img(u.def.id,1)}<div><small>${u.boss>=1?'Chefe do mundo':'Chefe da fase'}</small>${u.def.n.split(',')[0]}<em>${u.def.n.split(',')[1]||''}</em></div></div>`);this.el.append(e);setTimeout(()=>e.remove(),1950)}
  flashT(t){this.el.querySelector('.wv')?.remove();const e=$(`<div class="wv">${t}</div>`);this.el.append(e);setTimeout(()=>e.remove(),1400)}

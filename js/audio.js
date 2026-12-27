@@ -7,6 +7,32 @@ let nb;function noise(d,v,f,o={}){const t=ctx.currentTime+(o.dl||0);if(!nb){nb=c
 let lh=0;const SF={tap(){tone(620,.07,'triangle',.12,{to:880})},no(){tone(220,.16,'square',.05,{to:150})},hit(){noise(.09,.16,900,{to:300});tone(150,.08,'triangle',.12,{to:70})},crit(){noise(.14,.24,1500,{to:300});tone(210,.14,'sawtooth',.08,{to:60})},shot(){noise(.08,.07,2600,{to:900})},heal(){[660,880,1100].forEach((f,i)=>tone(f,.25,'sine',.07,{dl:i*.05}))},ult(){tone(180,.5,'sawtooth',.09,{to:760});noise(.5,.12,500,{to:4000})},boom(){noise(.5,.4,400,{to:60,ty:'lowpass'});tone(90,.5,'sine',.3,{to:32})},brk(){noise(.35,.3,3000,{to:400});[880,1320,1760].forEach((f,i)=>tone(f,.3,'square',.05,{dl:i*.04}))},charge(){tone(110,.8,'sawtooth',.08,{to:240});tone(165,.8,'sawtooth',.06,{to:330})},coin(){tone(988,.08,'square',.05);tone(1318,.2,'square',.05,{dl:.07})},up(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.12,{dl:i*.06}))},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.5,'triangle',.13,{dl:i*.12}))},lose(){[392,349,311,233].forEach((f,i)=>tone(f,.5,'triangle',.12,{dl:i*.18}))},fall(){tone(1400,1.1,'sine',.1,{to:180});noise(1.1,.08,3000,{to:300})},reveal(){[440,554,659,880].forEach((f,i)=>tone(f,.6,'triangle',.1,{dl:i*.07}))},legend(){[392,494,587,784,988,1175].forEach((f,i)=>{tone(f,1.4,'triangle',.11,{dl:i*.1});tone(f/2,1.4,'sine',.09,{dl:i*.1})});noise(1.2,.12,600,{to:6000})}};
 export function sfx(n){if(!ctx||!cfg.snd)return;if(n=='hit'||n=='shot'){if(ctx.currentTime-lh<.05)return;lh=ctx.currentTime}try{SF[n]?.()}catch{}}
 export const music=m=>{if(m!=mode){mode=m;step=0}};
-const M={hub:{b:.3,ch:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],r:50,l:[7,-1,11,9,-1,7,4,-1,9,-1,12,11,-1,9,7,-1,12,-1,16,14,-1,12,9,-1,11,-1,14,12,11,9,7,-1]},battle:{b:.17,ch:[[0,3,7,10],[8,12,15,12],[5,8,12,8],[7,11,14,11]],r:45,l:[0,-1,3,7,-1,3,10,-1,8,-1,12,15,-1,12,8,-1,5,-1,8,12,-1,17,15,12,7,-1,11,14,19,17,14,11],dr:1},summon:{b:.34,ch:[[0,7,14,16],[2,9,14,18],[4,11,16,19],[5,12,16,21]],r:48,l:[16,-1,-1,19,-1,-1,21,-1,18,-1,-1,14,-1,-1,-1,-1,19,-1,-1,23,-1,-1,21,-1,24,-1,-1,-1,21,-1,-1,-1]}};
+// TRILHA DE SUSPENSE (pedido do dono: nada de melodia alegre maior).
+// Harmonia: menor com frígio (bII, a 2ª menor sobre a tônica) e dominante da menor
+// harmônica (sensível), trítono ocasional na melodia — tensão sem resolver "feliz".
+// Hub lento com pedal grave (drone) e sinos esparsos; batalha com pulso de coração/
+// tambor abafado e ostinato grave; invocação misteriosa subindo por semitons.
+const M={
+ hub:{b:.44,r:38,ch:[[0,3,7,14],[1,5,8,12],[5,8,12,15],[7,11,14,19]],l:[12,-1,-1,-1,13,-1,-1,12,-1,-1,10,-1,-1,-1,6,-1,7,-1,-1,-1,10,-1,12,-1,13,-1,-1,18,-1,-1,-1,-1]},
+ battle:{b:.21,r:36,ch:[[0,3,7,10],[0,3,7,12],[1,5,8,13],[7,11,14,18]],dr:1,l:[12,-1,-1,13,-1,12,-1,-1,18,-1,-1,15,-1,-1,13,-1,12,-1,-1,6,-1,7,-1,-1,19,-1,18,-1,15,-1,13,-1]},
+ summon:{b:.38,r:41,ch:[[0,3,7,14],[1,5,8,15],[3,7,10,17],[7,11,14,21]],l:[12,-1,-1,-1,-1,15,-1,-1,13,-1,-1,-1,-1,-1,18,-1,17,-1,-1,-1,-1,21,-1,-1,20,-1,-1,18,-1,-1,-1,-1]}};
 const hz=n=>440*2**((n-69)/12);
-function seq(){if(!ctx||ctx.state!='running'||document.hidden)return;if(nx<ctx.currentTime)nx=ctx.currentTime+.05;const m=M[mode];while(nx<ctx.currentTime+.25){if(cfg.mus){const c=m.ch[(step>>3)%4],o={at:nx,bus:mus};if(step%8==0){tone(hz(m.r-12+c[0]),m.b*8,'triangle',.35,{...o,a:.03});for(const x of c.slice(1))tone(hz(m.r+12+x),m.b*8,'sine',.12,{...o,a:.2})}tone(hz(m.r+12+c[step%4]),m.b*1.8,'triangle',.13,o);const l=m.l[step%32];if(l>=0&&(step>>5)%2)tone(hz(m.r+24+l),m.b*2.4,'sine',.24,{...o,a:.02});if(m.dr){if(step%4==0)tone(110,.14,'sine',.6,{...o,to:42});if(step%4==2)tone(190,.06,'triangle',.22,{...o,to:90})}}nx+=m.b;step++}}
+function seq(){if(!ctx||ctx.state!='running'||document.hidden)return;if(nx<ctx.currentTime)nx=ctx.currentTime+.05;const m=M[mode];while(nx<ctx.currentTime+.25){if(cfg.mus){const c=m.ch[(step>>3)%4],o={at:nx,bus:mus},s8=step%8;
+  if(s8==0){ // pedal grave: tônica + quinta, longo e baixo (drone)
+   tone(hz(m.r-12+c[0]),m.b*8.4,'triangle',.34,{...o,a:.25});
+   tone(hz(m.r-12+c[0])*1.003,m.b*8.4,'sine',.16,{...o,a:.3});
+   tone(hz(m.r-5+c[0]),m.b*8.4,'sine',.1,{...o,a:.4});
+   for(const x of c.slice(1))tone(hz(m.r+12+x),m.b*8,'sine',.055,{...o,a:.6}); // véu do acorde, bem ao fundo
+  }
+  if(s8==0||s8==3||s8==6)tone(hz(m.r+c[(s8/3|0)%c.length]),m.b*2.6,'triangle',.07,o); // arpejo esparso
+  const l=m.l[step%32];
+  if(l>=0&&(step>>5)%2==0){ // sino distante: fundamental + parcial inarmônico, só em metade dos ciclos
+   tone(hz(m.r+24+l),m.b*5,'sine',.15,{...o,a:.01});
+   tone(hz(m.r+24+l)*2.76,m.b*2.2,'sine',.035,{...o,a:.01});
+  }
+  if(m.dr){ // batalha: coração/tambor abafado + golpe grave ocasional, sem festa
+   if(s8==0||s8==3)tone(68,.16,'sine',.55,{...o,to:40});
+   if(step%16==14)tone(52,.3,'sine',.5,{...o,to:34});
+   if(s8==4)for(const x of c.slice(0,3))tone(hz(m.r+12+x),m.b*1.6,'sawtooth',.028,o); // stab de cordas grave
+  }
+ }nx+=m.b;step++}}

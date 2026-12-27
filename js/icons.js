@@ -59,3 +59,13 @@ gearw:`${G('Gw','#d8e6f0','#7a94ac')}<path d="M12 2l2 3 3.5-.7.6 3.6L21.5 10l-1.
 skull:`<path d="M12 2.4c5 0 8.6 3.4 8.6 8.2 0 3-1.6 5-3.6 6v4H7v-4c-2-1-3.6-3-3.6-6 0-4.8 3.6-8.2 8.6-8.2z" fill="#fff6e3" ${o}/><circle cx="8.6" cy="11.2" r="2.1" fill="#2a1a3a"/><circle cx="15.4" cy="11.2" r="2.1" fill="#2a1a3a"/><path d="M12 13.6l1.2 2.2h-2.4z" fill="#2a1a3a"/><path d="M9.8 20.6v-2.4M12 20.6v-2.4M14.2 20.6v-2.4" stroke="#2a1a3a" stroke-width="1.4" stroke-linecap="round"/>${hl(8.6,6,2.2,1.2,-26)}`
 };
 export const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||I.star}</svg>`;
+
+// ÍCONES PINTADOS (icones/*.webp): barra de moedas, recompensas e pontos grandes.
+// Fundo escuro quadrado da arte vira recorte arredondado no CSS (.pic).
+// Se a imagem falhar, volta ao SVG equivalente (data-pfb).
+const PIC={en:'energia',gold:'ouro',gems:'gema',mais:'mais',dolar:'dolar',chest:'bau',battle:'espadas',guerreiro:'espadas',espadas:'espadas',curandeiro:'coracao',coracao:'coracao',pocao:'pocao'};
+const PFB={en:'en',gold:'gold',gems:'gems',mais:'mais',dolar:'gold',chest:'chest',battle:'battle',guerreiro:'guerreiro',espadas:'battle',curandeiro:'curandeiro',coracao:'curandeiro',pocao:'ess'};
+export const pic=(n,c='')=>PIC[n]
+ ?`<img class="pic ${c}" data-pfb="${n}" src="icones/${PIC[n]}.webp?v=20261227q" alt="" draggable="false" decoding="async">`
+ :ic(n,c);
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target,n=i?.dataset?.pfb;if(!n)return;delete i.dataset.pfb;i.outerHTML=ic(PFB[n]||'star',[...i.classList].filter(x=>x!='pic').join(' '))},true);

@@ -1,6 +1,6 @@
 // CENÁRIOS 3D: geometria estática fundida em uma malha por cena, com céu, relevo, ambiente animado e luz própria.
 import * as THREE from 'three';
-import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227o';
+import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227q';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(x,y)=>{const s=sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -78,9 +78,12 @@ export const HUBPOI=[['campanha','Campanha',[0,2.4,-3.6]],['arena','Arena',[-6.6
 // HUB 3D: reino ao entardecer azul, centralizado e simetrico (arte aprovada), predios Meshy, sem personagens
 export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={hemi:['#cfe2ff','#405a78',1.38],dl:['#ffe0b8',2.15]};s.background=new THREE.Color('#20366e');s.fog=new THREE.Fog('#8fb0d8',40,118);lights(s,T,{r:16,pos:[-8,14,10]});
  // FUNDO PINTADO (fundo.webp 1920x1080): ceu entardecer, nuvens, montanhas nevadas, ilhas e nevoa.
- // Cilindro curvo atras dos predios, sem esticar: altura = arco / (16/9). Em 844x390, o centro
- // y=-14,5 poe o horizonte (v~0,53) a ~46% da tela, atras dos predios; picos/ilhas/nuvens no quadro.
- {const im=new Image();im.src=new URL('../fundo.webp?v=20261227o',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=THREE.RepeatWrapping;tx.repeat.x=-1;tx.anisotropy=8;tx.needsUpdate=true;const bg=new THREE.Mesh(new THREE.CylinderGeometry(88,88,60.4,48,1,true,Math.PI-.61,1.22),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide,fog:false,depthWrite:false}));bg.position.y=-14.5;bg.renderOrder=-9;bg.frustumCulled=false;s.add(bg);ticks.push(t=>bg.rotation.y=sin(t*.03)*.008)}).catch(()=>{})}
+ // Cilindro curvo atras dos predios. A pintura central mantem a escala antiga (arco 1,22 rad,
+ // altura 60,4, centro y=-14,5: horizonte a ~46% da tela em 844x390), mas a geometria tem o
+ // DOBRO de arco (2,44 rad) e de altura (120,8) com repeticao ESPELHADA: fora do quadro central
+ // a imagem continua espelhada (ceu/ilhas/nevoa), sem esticar e sem nunca mostrar borda/faixa,
+ // em qualquer paisagem (19.5:9 ou mais largo) e mesmo no parallax maximo do arraste.
+ {const im=new Image();im.src=new URL('../fundo.webp?v=20261227q',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.MirroredRepeatWrapping;tx.repeat.set(-2,2);tx.offset.set(.5,-.5);tx.anisotropy=8;tx.needsUpdate=true;const bg=new THREE.Mesh(new THREE.CylinderGeometry(88,88,120.8,96,1,true,Math.PI-1.22,2.44),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide,fog:false,depthWrite:false}));bg.position.y=-14.5;bg.renderOrder=-9;bg.frustumCulled=false;s.add(bg);ticks.push(t=>bg.rotation.y=sin(t*.03)*.008)}).catch(()=>{})}
  // halo de nevoa bem suave ao redor da ilha, so para casar o chao 3D com a nevoa da imagem
  {const mist=new THREE.Mesh(new THREE.PlaneGeometry(64,38).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#d7e7f7')}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;varying vec2 v;void main(){float d=length((v-.5)*vec2(2.,2.35));float a=smoothstep(.58,.98,d)*(1.-smoothstep(.98,1.28,d))*.34;gl_FragColor=vec4(c,a);}'}));mist.position.set(0,-2.15,-1);mist.renderOrder=-1;s.add(mist)}
  const alvos={};const alvo=(id,obj,x,z,raio,altura,ringY=.14,seguir=null)=>{const proxy=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,altura,10),new THREE.MeshBasicMaterial({visible:false}));proxy.position.set(x,seguir?6.6:altura/2,z);proxy.userData.poi=id;s.add(proxy);alvos[id]={id,obj,x,z,raio,ringY,seguir,proxy,baseScale:obj?obj.scale.clone():null,baseY:obj?obj.position.y:0}};

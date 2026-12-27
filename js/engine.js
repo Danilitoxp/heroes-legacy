@@ -1,7 +1,7 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227o';
-import {defOf} from './heroes.js?v=20261227o';
+import {Char} from './models.js?v=20261227q';
+import {defOf} from './heroes.js?v=20261227q';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
@@ -19,8 +19,18 @@ export function want(id,big=0){const k=id+(big?'!':'');if(!TH.has(k)&&!Q.include
 export function redo(id){for(const k of[id,id+'!'])if(TH.delete(k)||document.querySelector(`img[data-th="${k}"]`))want(id,k.endsWith('!'))}
 function thumbs(){if(!Q.length||!R)return;const k=Q.shift();if(TH.has(k))return;const big=k.endsWith('!'),id=big?k.slice(0,-1):k,def=defOf(id);if(!def)return;
  if(!ts){ts=new THREE.Scene();ts.add(new THREE.HemisphereLight('#fff6e8','#6a7aa0',2.1));const d=new THREE.DirectionalLight('#fff1d8',2.6);d.position.set(-3,5,6);ts.add(d);ts.cam=new THREE.PerspectiveCamera(22,1,.1,50)}
- const c=new Char(def,{shadow:false});for(let i=0;i<20;i++)c.update(.05);const g=c.root;g.rotation.y=big?0:-.28;ts.add(g);const kd=c.M.kind,s=def.look.s||1;let y,d;if(kd=='human'){const hy=((c.M.hy??c.M.B.rest[c.M.B.names.indexOf('head')].y)+(c.yo||0))*s;y=hy+(big?-.28:.03)*s;d=(big?5.3:3.25)*s*(def.look.b=='big'?1.12:1)}else{y=c.height*.5+(kd=='float'?.18:0)*s;d=(kd=='beast'?4.3:3.7)*s;if(kd=='beast')g.rotation.y=-.6}
- const px=big?Math.min(480,R.domElement.width,R.domElement.height):Math.min(168,R.domElement.width),v=px/pr,cam=ts.cam;cam.position.set(0,y+.25*s,d);cam.lookAt(0,y,0);
+ const c=new Char(def,{shadow:false});
+ // foto = o PRÓPRIO modelo 3D em POSE DE ATAQUE, fundo transparente (clearColor alfa 0):
+ // assenta no idle, dispara play('attack') e avança em passos de 1/60 até p≈0,55
+ // (ápice do golpe: preparo feito, impacto cheio, antes de recolher) e congela aí.
+ // Golpes de giro/mortal virariam de costas: pula para o próximo da sequência.
+ for(let i=0;i<16;i++)c.update(.05);
+ c.play('attack',1);for(let i=0;i<3&&['giro','rasteira','mortal','rodopio','solo','tiroGiro'].includes(c.mv);i++)c.play('attack',1);
+ for(let i=0;i<33;i++)c.update(1/60);
+ const g=c.root;g.rotation.y=big?-.18:-.3;ts.add(g);const kd=c.M.kind,s=def.look.s||1;
+ // enquadramento corpo/tronco inteiro: altura do modelo + margem p/ arma erguida
+ const H=Math.max(c.height,1.1*s),y=H*.52,d=H*3.05*(kd=='beast'?1.18:def.look.b=='big'?1.1:1);if(kd=='beast')g.rotation.y=-.55;
+ const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;cam.position.set(0,y+.25*s,d);cam.lookAt(0,y,0);
  R.setScissorTest(true);R.setScissor(0,0,v,v);R.setViewport(0,0,v,v);R.setClearColor(0,0);R.clear();R.render(ts,cam);const o=document.createElement('canvas');o.width=o.height=px;o.getContext('2d').drawImage(R.domElement,0,R.domElement.height-px,px,px,0,0,px,px);R.setScissorTest(false);R.setViewport(0,0,E.w,E.h);
  const u=o.toDataURL('image/webp',.9);TH.set(k,u);ts.remove(g);c.dispose();document.querySelectorAll(`img[data-th="${k}"]`).forEach(i=>i.src=u)}
 export {THREE};
