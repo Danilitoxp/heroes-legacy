@@ -1,7 +1,13 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic} from './icons.js?v=20261227m';import {RARC,ELEMS} from './heroes.js?v=20261227m';import {thumb,want,THREE,E} from './engine.js?v=20261227m';
+import {ic} from './icons.js?v=20261227o';import {RARC,ELEMS,HERO} from './heroes.js?v=20261227o';import {thumb,want,THREE,E} from './engine.js?v=20261227o';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
-export const img=(id,big=0)=>{want(id,big);return `<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='}">`};
+// foto do herói = retrato pintado (retratos/<id>.webp); inimigos/NPCs seguem com o retrato 3D.
+// se o retrato pintado falhar, volta ao retrato 3D antigo (data-th + want).
+const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+export const img=(id,big=0)=>HERO[id]
+ ?`<img alt="" loading="lazy" decoding="async" data-fb="${id}${big?'!':''}" src="retratos/${id}.webp?v=20261227o">`
+ :(want(id,big),`<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||GIF}">`);
+document.addEventListener('error',e=>{const i=e.target,k=i?.dataset?.fb;if(!k)return;delete i.dataset.fb;const big=k.endsWith('!'),id=big?k.slice(0,-1):k;i.dataset.th=k;i.src=thumb(id,big)||GIF;want(id,big)},true);
 export class Hud{
  constructor(el){this.el=el;this.b=[];this.n=[]}
  clear(){this.el.innerHTML='';this.b=[];this.n=[];this.boss=null;this.pc=new Map()}

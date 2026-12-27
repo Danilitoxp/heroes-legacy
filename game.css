@@ -102,7 +102,7 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 /* aparelho em pé (ou com a rotação travada): o jogo gira sozinho */
 @media (orientation:portrait){:root{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}}
 .body{touch-action:pan-x pan-y}
-#boot,.title{background:#0c3b44 url(splash.webp?v=20261227m) 50% 50%/cover}#boot{justify-content:flex-start;gap:0}.logo{display:none}
+#boot,.title{background:#0c3b44 url(splash.webp?v=20261227o) 50% 50%/cover}#boot{justify-content:flex-start;gap:0}.logo{display:none}
 .ld{position:absolute;left:0;right:0;bottom:0;padding:44px calc(var(--sr) + 28px) calc(var(--sb) + 16px) calc(var(--sl) + 28px);background:linear-gradient(#06232a00,#06232ae0 60%);display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center}.ld p{grid-column:1/3;font:400 18px var(--disp);text-shadow:0 2px 4px #000}#boot .ld i{width:100%;height:20px;border-radius:11px;background:#1e100a;box-shadow:0 0 0 2.5px #e9b95a,0 0 0 4.5px #4a2412,inset 0 3px 5px #000a;padding:3px}#boot .ld b{border-radius:8px;background:linear-gradient(#ffe08a,#ff8a3a 55%,#d9501a);box-shadow:0 0 12px #ffb04a}.ld span{font:400 18px var(--disp);width:48px;text-align:right;text-shadow:0 2px 4px #000}
 .title{width:100%;padding:0;justify-content:flex-start}.title p{margin:auto 0 calc(var(--sb) + 30px);font-size:27px;-webkit-text-stroke:6px #0c3b44;paint-order:stroke fill;text-shadow:none}
 .top{padding:calc(var(--st) + 9px) calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px)}.cur{flex-wrap:nowrap}.top .cur{gap:8px}
@@ -208,15 +208,15 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 .side button span{display:grid;place-items:center;width:50px;height:50px;border-radius:13px;background:radial-gradient(circle at 50% 28%,#54d4f0,#0f6a9a 78%);box-shadow:inset 0 0 0 2px #bdf3ff66,inset 0 3px 0 #fff5,0 0 0 3px #e9b95a,0 0 0 5px #5a3210,0 5px 8px #0007}
 .side button svg{width:34px;height:34px}
 .side .dot::after{right:0;top:-4px;width:16px;height:16px;box-shadow:0 2px 5px #0008}
-.jogue{position:absolute;left:calc(var(--sl) + 20%);top:16%;z-index:4;display:flex;align-items:center;gap:9px;width:min(285px,31%);padding:8px 10px 10px;text-align:left;border-radius:16px;background:linear-gradient(#fff8e6,#f6e3ba);box-shadow:inset 0 0 0 2.5px #fff,inset 0 0 18px #e9b95a55,0 0 0 3px #a87d45,0 0 0 5px #4a2c14,0 9px 18px #0007;animation:jg 1.6s ease-in-out infinite alternate}
-.jogue::after{content:'';position:absolute;right:-13px;bottom:16px;width:24px;height:24px;background:linear-gradient(135deg,#f6e3ba 50%,#0000 50%);box-shadow:3px 3px 0 #4a2c14;transform:rotate(-38deg);border-radius:3px}
-@keyframes jg{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.jogue{animation:none}}
-.jogue .jf{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;border:3px solid #e9b95a;box-shadow:0 0 0 2px #7a4a10;background:radial-gradient(circle at 50% 30%,#35c4e8,#0f5a8a)}
-.jogue .jf img{width:100%;height:100%}
-.jogue .jt{flex:1;min-width:0}
-.jogue .jt b{display:block;font:400 22px/1.05 var(--disp);color:#d9501a;-webkit-text-stroke:3px #fff3d6;paint-order:stroke fill}
-.jogue .jt small{display:block;font:800 12.5px/1.3 Nunito,system-ui,sans-serif;color:#6a4a26;margin-top:2px}
+/* botao compacto da proxima fase: canto inferior direito, sem cobrir castelo/estatua */
+.lutarHub{position:absolute;right:calc(var(--sr) + 16px);bottom:calc(var(--sb) + 14px);z-index:4;display:flex;align-items:center;gap:8px;min-width:176px;padding:7px 8px 7px 7px;text-align:left;border-radius:14px;background:linear-gradient(#5a3620e8,#2c1810e8);box-shadow:0 0 0 2.5px #e9b95a,0 0 0 4.5px #2a160c,0 6px 12px #0007}
+.lutarHub:active{transform:scale(.97);filter:brightness(1.12)}
+.lutarHub .lf{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;border:2.5px solid #e9b95a;box-shadow:0 0 0 2px #7a4a10;background:radial-gradient(circle at 50% 30%,#35c4e8,#0f5a8a)}
+.lutarHub .lf img{width:100%;height:100%}
+.lutarHub .lt{flex:1;min-width:0}
+.lutarHub .lt small{display:block;font:800 11.5px/1.25 Nunito,system-ui,sans-serif;color:#f3dfba;white-space:nowrap}
+.lutarHub .lt small:last-child{color:#d3b68c}
+.lutarHub b{flex:none;padding:9px 13px;border-radius:10px;background:linear-gradient(#a8e063,#56ab2f 58%,#3f8a1c);box-shadow:inset 0 2px 0 #ffffff66,inset 0 -3px 0 #2a5a0c66,0 0 0 2px #2a5a0c;color:#fff;font:400 17px/1 var(--disp);text-shadow:0 2px 0 #2a5a0c}
 .rank{position:absolute;left:calc(var(--sl) + 16px);bottom:calc(var(--sb) + 14px);z-index:4;display:flex;align-items:center;gap:9px;padding:7px 16px 8px 8px;border-radius:12px;background:linear-gradient(#5a3620e8,#2c1810e8);box-shadow:0 0 0 2.5px #e9b95a,0 0 0 4.5px #2a160c,0 6px 12px #0007;text-align:left}
 .rank .rk{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:radial-gradient(circle at 50% 28%,#54d4f0,#0f6a9a 78%);box-shadow:inset 0 0 0 2px #bdf3ff66,0 0 0 2.5px #a87d45}
 .rank .rk svg{width:30px;height:30px}
@@ -251,3 +251,16 @@ input.tx{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);
 
 /* rotulo do predio tocado (junto do delineado branco no 3D) */
 .poi b{transition:background .15s,box-shadow .15s}.poi.tocado b{background:linear-gradient(90deg,#ffd35a00,#ffd35ae6 22%,#ffd35ae6 78%,#ffd35a00);color:#4a2c08;-webkit-text-stroke:4px #fff3d6;box-shadow:0 0 18px #ffd35acc}
+
+/* retratos pintados dos herois (retratos/<id>.webp): foto quadrada cheia, moldura por raridade */
+.hc img{object-fit:cover;object-position:50% 22%;transform:none;background:#1c0f09}
+.hc .l{left:4px;top:4px;padding:2px 6px;border-radius:7px;background:#1c0f09cc;box-shadow:inset 0 0 0 1.5px #e9b95a88;font-size:12.5px;line-height:1.15;z-index:1}
+.hc .l:empty{display:none}
+.hc .e{z-index:1;filter:drop-shadow(0 1px 2px #000c)}
+.hc .s{z-index:1}
+.prof .av img,.lutarHub .lf img{object-fit:cover;object-position:50% 22%}
+.pc img{height:100%;object-fit:cover;object-position:50% 18%}
+.gi>img{aspect-ratio:1;object-fit:cover;object-position:50% 22%}
+.rw .r img{object-fit:cover}
+.cut img{border-radius:12px;box-shadow:0 0 0 2.5px #fff3d6,0 6px 14px #0008;object-fit:cover}
+.sty .pt img{object-fit:cover;border-radius:18px;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
