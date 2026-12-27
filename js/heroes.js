@@ -180,35 +180,63 @@ export const HEROES=[
   basic:{n:'Raio Curto',k:.62,n2:2},ult:{n:'Mil Cores',fx:'storm',fxs:[{a:'rand',n:12,k:.68},{a:'all',st:['slow',4,.25]}]},
   pas:[{n:'Estática',p:'stat',s:'crit',v:.2},{n:'Olho do Furacão',p:'stat',s:'spd',v:.18}]}
 ];
-// Técnica: segunda habilidade, usada sozinha pelo herói a cada `cd` segundos
+// Segunda habilidade: o herói usa sozinho aos 10 s de luta e a cada 10 s
 const TEC={
- bento:{n:'Giro de Palha',cd:7,fx:'crescent',fxs:[{a:'around',r:2.1,k:1.1,kb:1}]},
- pipa:{n:'Tiro Triplo',cd:6,fx:'rain',fxs:[{a:'rand',n:3,k:.55}]},
- grumo:{n:'Cabeçada',cd:8,fx:'quake',fxs:[{a:'one',k:1.1,st:['stun',1]}]},
- faisca:{n:'Rastro de Fagulhas',cd:7,fx:'zone',fxs:[{a:'aoe',r:1.7,k:.9,st:['burn',3,.2]}]},
- lia:{n:'Bolha',cd:9,fx:'buff',fxs:[{a:'ally',sh:2.2}]},
- cacareco:{n:'Punho-Foguete',cd:8,fx:'beam',fxs:[{a:'one',k:1.4,kb:1}]},
- nix:{n:'Passo de Sombra',cd:7,fx:'slash',fxs:[{a:'back',k:1.6}]},
- brejo:{n:'Nota Grave',cd:8,fx:'zone',fxs:[{a:'aoe',r:2,k:.8,st:['slow',3,.3]}]},
- dalia:{n:'Raiz Presa',cd:8,fx:'thorns',fxs:[{a:'one',k:.9,st:['stun',1.2]}]},
- otto:{n:'Lança em Linha',cd:7,fx:'crescent',fxs:[{a:'line',k:1.2}]},
- kaena:{n:'Arco de Brasa',cd:7,fx:'crescent',fxs:[{a:'around',r:2.3,k:1.25,st:['burn',2,.2]}]},
- mirela:{n:'Gêiser',cd:8,fx:'geyser',fxs:[{a:'aoe',r:1.7,k:1.1,kb:1}]},
- corvin:{n:'Bando de Corvos',cd:7,fx:'rain',fxs:[{a:'rand',n:5,k:.42}]},
- bruna:{n:'Pisão',cd:8,fx:'quake',fxs:[{a:'around',r:2.2,k:1,kb:1}]},
- lume:{n:'Círculo de Velas',cd:9,fx:'heal',fxs:[{a:'allies',st:['hot',4,.22]}]},
- zefiro:{n:'Página Cortante',cd:7,fx:'crescent',fxs:[{a:'line',k:1.15}]},
- vulkar:{n:'Fenda de Magma',cd:8,fx:'fissure',fxs:[{a:'line',k:1.35,st:['burn',3,.2]}]},
- selka:{n:'Estaca de Gelo',cd:7,fx:'ice',fxs:[{a:'one',k:1.5,st:['slow',3,.3]}]},
- hecate:{n:'Maldição',cd:8,fx:'void',fxs:[{a:'one',k:1.1,st:['defDn',4,.25]}]},
- aureo:{n:'Escudo Radiante',cd:9,fx:'shield',fxs:[{a:'allies',sh:1.3}]},
- silvara:{n:'Cipó',cd:8,fx:'thorns',fxs:[{a:'aoe',r:1.9,k:.8,st:['slow',3,.35]}]},
- solenne:{n:'Lança de Luz',cd:7,fx:'beam',fxs:[{a:'line',k:1.45}]},
- drakar:{n:'Fôlego de Dragão',cd:7,fx:'beam',fxs:[{a:'line',k:1.3,st:['burn',3,.25]}]},
- vesper:{n:'Corte Lunar',cd:6,fx:'slash',fxs:[{a:'low',k:1.8}]},
- thalassor:{n:'Redemoinho',cd:8,fx:'tornado',fxs:[{a:'around',r:2.6,k:.95,kb:1}]},
- iris:{n:'Raio em Cadeia',cd:6,fx:'chain',fxs:[{a:'rand',n:4,k:.6}]}};
-for(const h of HEROES)h.tec=TEC[h.id];
+ bento:{n:'Giro de Palha',cd:10,fx:'crescent',fxs:[{a:'around',r:2.1,k:1.38,kb:1}]},
+ pipa:{n:'Tiro Triplo',cd:10,fx:'rain',fxs:[{a:'rand',n:3,k:.69}]},
+ grumo:{n:'Cabeçada',cd:10,fx:'quake',fxs:[{a:'one',k:1.38,st:['stun',1]}]},
+ faisca:{n:'Rastro de Fagulhas',cd:10,fx:'zone',fxs:[{a:'aoe',r:1.7,k:1.12,st:['burn',3,.2]}]},
+ lia:{n:'Bolha',cd:10,fx:'buff',fxs:[{a:'ally',sh:2.75}]},
+ cacareco:{n:'Punho-Foguete',cd:10,fx:'beam',fxs:[{a:'one',k:1.75,kb:1}]},
+ nix:{n:'Passo de Sombra',cd:10,fx:'slash',fxs:[{a:'back',k:2}]},
+ brejo:{n:'Nota Grave',cd:10,fx:'zone',fxs:[{a:'aoe',r:2,k:1,st:['slow',3,.3]}]},
+ dalia:{n:'Raiz Presa',cd:10,fx:'thorns',fxs:[{a:'one',k:1.12,st:['stun',1.2]}]},
+ otto:{n:'Lança em Linha',cd:10,fx:'crescent',fxs:[{a:'line',k:1.5}]},
+ kaena:{n:'Arco de Brasa',cd:10,fx:'crescent',fxs:[{a:'around',r:2.3,k:1.56,st:['burn',2,.2]}]},
+ mirela:{n:'Gêiser',cd:10,fx:'geyser',fxs:[{a:'aoe',r:1.7,k:1.38,kb:1}]},
+ corvin:{n:'Bando de Corvos',cd:10,fx:'rain',fxs:[{a:'rand',n:5,k:.53}]},
+ bruna:{n:'Pisão',cd:10,fx:'quake',fxs:[{a:'around',r:2.2,k:1.25,kb:1}]},
+ lume:{n:'Círculo de Velas',cd:10,fx:'heal',fxs:[{a:'allies',st:['hot',4,.22]}]},
+ zefiro:{n:'Página Cortante',cd:10,fx:'crescent',fxs:[{a:'line',k:1.44}]},
+ vulkar:{n:'Fenda de Magma',cd:10,fx:'fissure',fxs:[{a:'line',k:1.69,st:['burn',3,.2]}]},
+ selka:{n:'Estaca de Gelo',cd:10,fx:'ice',fxs:[{a:'one',k:1.88,st:['slow',3,.3]}]},
+ hecate:{n:'Maldição',cd:10,fx:'void',fxs:[{a:'one',k:1.38,st:['defDn',4,.25]}]},
+ aureo:{n:'Escudo Radiante',cd:10,fx:'shield',fxs:[{a:'allies',sh:1.62}]},
+ silvara:{n:'Cipó',cd:10,fx:'thorns',fxs:[{a:'aoe',r:1.9,k:1,st:['slow',3,.35]}]},
+ solenne:{n:'Lança de Luz',cd:10,fx:'beam',fxs:[{a:'line',k:1.81}]},
+ drakar:{n:'Fôlego de Dragão',cd:10,fx:'beam',fxs:[{a:'line',k:1.62,st:['burn',3,.25]}]},
+ vesper:{n:'Corte Lunar',cd:10,fx:'slash',fxs:[{a:'low',k:2.25}]},
+ thalassor:{n:'Redemoinho',cd:10,fx:'tornado',fxs:[{a:'around',r:2.6,k:1.19,kb:1}]},
+ iris:{n:'Raio em Cadeia',cd:10,fx:'chain',fxs:[{a:'rand',n:4,k:.75}]}};
+// Terceira habilidade: o herói usa sozinho aos 20 s de luta e a cada 20 s
+const TEC2={
+ bento:{n:'Sulco de Plantio',fxs:[{a:'line',k:1.9,kb:1}]},
+ pipa:{n:'Carta-Bomba',dl:0.36,fxs:[{a:'aoe',r:2.1,k:1.8}]},
+ grumo:{n:'Nuvem de Esporos',fxs:[{a:'around',r:2.7,k:.9,st:['poison',5,.3]}]},
+ faisca:{n:'Fogos de Festa',dl:0.32,fxs:[{a:'rand',n:6,k:.62}]},
+ lia:{n:'Nascente',fxs:[{a:'allies',heal:1.5}]},
+ cacareco:{n:'Chuva de Parafusos',dl:0.36,fxs:[{a:'aoe',r:2.3,k:1.7,st:['slow',3,.3]}]},
+ nix:{n:'Bomba de Fumaça',fxs:[{a:'around',r:2.5,k:1.6,st:['silence',2.5]}]},
+ brejo:{n:'Serenata',fxs:[{a:'allies',heal:.8,st:['haste',6,.2]}]},
+ dalia:{n:'Buquê Venenoso',fxs:[{a:'aoe',r:2.3,k:1.1,st:['poison',5,.4]}]},
+ otto:{n:'Hélices Soltas',fxs:[{a:'around',r:2.7,n:3,k:.75}]},
+ kaena:{n:'Ave da Memória',fxs:[{a:'line',k:2.1,st:['burn',3,.25]}]},
+ mirela:{n:'Bolha Abissal',fxs:[{a:'one',k:1.6,st:['stun',2]}]},
+ corvin:{n:'Soro Amargo',dl:0.3,fxs:[{a:'low',k:1.6,st:['poison',5,.45]}]},
+ bruna:{n:'Abrigo de Pedra',fxs:[{a:'allies',sh:1.8,st:['defUp',5,.2]}]},
+ lume:{n:'Facho da Manhã',fxs:[{a:'ally',heal:3.4},{a:'allies',heal:.6}]},
+ zefiro:{n:'Silêncio na Sala',dl:0.38,fxs:[{a:'all',k:.85,st:['silence',2]}]},
+ vulkar:{n:'Coração da Forja',fxs:[{a:'around',r:3,k:2.1,st:['stun',1]}]},
+ selka:{n:'Nevasca',dl:0.3,fxs:[{a:'all',k:1,st:['slow',4,.3]}]},
+ hecate:{n:'Olhar da Bruxa',fxs:[{a:'aoe',r:2.6,k:1.8,st:['silence',2]}]},
+ aureo:{n:'Investida do Leão',fxs:[{a:'line',k:2,kb:1}]},
+ silvara:{n:'Bosque Vivo',fxs:[{a:'allies',heal:1.1,sh:1.2}]},
+ solenne:{n:'Asas da Alvorada',fxs:[{a:'around',r:2.9,k:1.9},{a:'allies',heal:1.1}]},
+ drakar:{n:'Garras de Cinza',dl:0.12,fxs:[{a:'aoe',r:2.4,k:2.1,st:['defDn',4,.25]}]},
+ vesper:{n:'Mil Sombras',fxs:[{a:'rand',n:7,k:.6}]},
+ thalassor:{n:'Maré de Coral',fxs:[{a:'around',r:3.2,k:1.7,st:['slow',4,.35]}]},
+ iris:{n:'Prisma',fxs:[{a:'line',n:2,k:1.15}]}};
+for(const h of HEROES){h.tec=TEC[h.id];h.tec2={cd:20,...TEC2[h.id]}}
 export const HERO=Object.fromEntries(HEROES.map(h=>[h.id,h]));
 
 // ---------------- Inimigos
@@ -256,10 +284,14 @@ export function describe(fxs,mul=1){return fxs.map(f=>{const o=[];
  if(f.kb)o.push('derruba');
  if(f.en)o.push(`dá ${f.en} de energia a ${TG[f.a]}`);
  if(f.st){const [s,d,v]=f.st;o.push(`${ST[s]}${v?' ('+pc(v)+(s=='burn'||s=='poison'||s=='hot'?' do ATQ/s':'')+')':''} por ${String(d).replace('.',',')}s${o.length?'':' '+TG[f.a]}`)}
- return o.join(' e ')}).join('; ').replace(/^./,c=>c.toUpperCase())+'.'}
+ return o.join(' e ')}).join('; ').replace(/\bem (os?) /g,'n$1 ').replace(/ a (os?) /g,' a$1 ').replace(/^./,c=>c.toUpperCase())+'.'}
 const SN={atk:'ataque',hp:'vida',def:'defesa',spd:'velocidade de ataque',crit:'chance crítica'};
 export function descPas(p){const v=pc(p.v);return{stat:`+${v} de ${SN[p.s]}.`,lowAtk:`Até +${v} de dano conforme perde vida.`,regen:`Regenera ${(p.v*100).toFixed(1).replace('.',',')}% da vida por segundo.`,startEn:`Começa a batalha com ${p.v} de energia.`,healUp:`+${v} de cura.`,thorns:`Devolve ${v} do dano recebido.`,execute:`+${v} de dano contra alvos abaixo de 40% de vida.`,revive:`Uma vez por batalha, volta com ${v} da vida.`,auraSpd:`Equipe ganha +${v} de velocidade de ataque.`,auraDef:`Equipe ganha +${v} de defesa.`,auraRegen:`Equipe regenera ${(p.v*100).toFixed(1).replace('.',',')}% da vida por segundo.`,dot:`Venenos e queimaduras causam +${v}.`,startSh:`Começa com escudo de ${v} da vida.`,vamp:`Recupera ${v} do dano causado.`,killEn:`Ganha ${p.v} de energia extra ao derrotar um inimigo.`,killHeal:`Cura ${v} da vida ao derrotar um inimigo.`}[p.p]}
 
 // Heróis com modelo do Meshy (arquivos em js/m/<id>.js e .webp). Os demais usam o modelo montado pelo jogo.
 export const MESHY=HEROES.map(h=>h.id);
 export const CENARIO=['x_castelo','x_fonte','x_estatua','x_mercado','x_guilda2','x_torre2','x_arvore2','x_dirigivel','x_farol','x_arvore','x_arena','x_torre','x_loja','x_guilda','x_baleia'];
+
+// glifo de cada habilidade (imagens ui/h-*.webp)
+export const glifo=l=>{const t=l.map(f=>f.st?.[0]).filter(Boolean),a=l.map(f=>f.a),h=(...x)=>x.some(k=>t.includes(k));return l.some(f=>f.heal)||h('hot')?'cura':h('burn')?'chama':h('freeze','slow')?'gelo':h('poison')?'veneno':l.some(f=>f.sh)||h('defUp','taunt')?'escudo':h('haste','atkUp')?'subir':h('stun','silence')?'raio':a.includes('line')?'linha':a.some(x=>['aoe','around','all','rand'].includes(x))?'area':'golpe'};
+export const glifoP=p=>p.p=='stat'?{atk:'golpe',hp:'coracao',def:'escudo',crit:'olho',spd:'linha'}[p.s]||'subir':{lowAtk:'chama',regen:'coracao',startEn:'raio',healUp:'cura',thorns:'escudo',execute:'olho',revive:'coracao',auraSpd:'subir',auraDef:'escudo',auraRegen:'cura',dot:'veneno',startSh:'escudo',vamp:'coracao',killEn:'raio',killHeal:'cura'}[p.p]||'subir';

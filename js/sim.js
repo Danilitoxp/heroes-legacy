@@ -1,5 +1,5 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227zh';
+import {ELEMS} from './heroes.js?v=20261227zi';
 // formação espalhada em diagonal (frente 0-1, trás 2-4): aliados à esquerda da tela,
 // inimigos espelhados à direita; x = profundidade, z = eixo entre as equipes
 const SLOT=[[-1.5,2.3],[1.5,2.5],[-2.9,4.7],[0,5.2],[2.9,4.8]];
@@ -16,9 +16,14 @@ export class Sim{
  rnd(){this.r=(this.r*1103515245+12345)&0x7fffffff;return this.r/0x7fffffff}
  mk(s,side,slot,pos){
   const [sx,sz]=SLOT[slot%5],u={id:++UID,side,slot,spec:s,def:s.def,el:s.def.e,cls:s.def.c,boss:s.boss||0,mech:s.mech||s.def.mech,s:{...s.stats},pas:s.pas||[],ultK:s.ultK||1,basK:s.basK||1,
-   tc:s.def.tec?s.def.tec.cd*.55+slot*.5:0,tecK:s.tecK||1,x:pos?pos[0]:sx,z:pos?pos[1]:side?-sz:sz,hx:sx,hz:side?-sz:sz,face:side?0:Math.PI,en:0,st:{},sh:0,cd:.3+this.rnd()*.5,act:null,dead:false,regen:0,dealt:0,taken:0,healed:0,rad:s.boss>=1?1.1:s.boss?.8:.45,chT:10,ch:null};
+   tc:10+slot*.4,tc2:20+slot*.4,tecK:s.tecK||1,tec2K:s.tec2K||s.tecK||1,x:pos?pos[0]:sx,z:pos?pos[1]:side?-sz:sz,hx:sx,hz:side?-sz:sz,face:side?0:Math.PI,en:0,st:{},sh:0,cd:.3+this.rnd()*.5,act:null,dead:false,regen:0,dealt:0,taken:0,healed:0,rad:s.boss>=1?1.1:s.boss?.8:.45,chT:10,ch:null};
   for(const p of u.pas){if(p.p=='stat')u.s[p.s]=p.s=='crit'?u.s.crit+p.v:u.s[p.s]*(1+p.v);if(p.p=='regen')u.regen+=p.v;if(p.p=='startEn')u.en=p.v}
   u.max=u.hp=u.s.hp;for(const p of u.pas)if(p.p=='startSh')u.sh+=u.max*p.v;return u}
+ // passivas entram em cena logo que a luta começa
+ passivas(){if(this.psOk)return;this.psOk=1;let i=0;for(const u of this.units)if(!u.dead&&u.def.r&&u.pas.length)this.later(.15+(i++)*.16,()=>!u.dead&&this.emit('pas',{u}))}
+ // habilidade automática n (2ª ou 3ª): devolve true se o herói começou a usar
+ auto2(u,n){const q=n==2?u.def.tec2:u.def.tec,F=this.foes(u),z=q.fxs[0],help=['ally','allies','me'].includes(z.a);u.tg=this.target(u);const dd=u.tg?Math.hypot(u.tg.x-u.x,u.tg.z-u.z):99,rg=z.a=='around'?z.r:['all','rand','low','back'].includes(z.a)?99:Math.max(u.s.rng+1,4);
+  if(!F.length||!(help?!z.heal||z.st||this.mates(u).some(x=>x.hp/x.max<.92):dd<rg+u.tg.rad))return false;u[n==2?'tc2':'tc']=q.cd;if(u.tg&&!help)u.face=Math.atan2(u.tg.x-u.x,u.tg.z-u.z);u.act={k:'tec',n,t:0,d:.95,h:.42};this.emit('tec',{u,n});return true}
  pv(u,k){let v=0;for(const p of u.pas)if(p.p==k)v+=p.v;return v}
  next(){this.wi++;const w=this.waves[this.wi];
   this.units=this.units.filter(u=>u.side==0||!u.dead);
@@ -90,14 +95,14 @@ export class Sim{
  tick(dt){if(this.state!='fight'&&this.state!='walk')return;this.t+=dt;
   for(let i=0;i<this.lat.length;i++)if(this.lat[i].at<=this.t){const f=this.lat[i].f;this.lat.splice(i--,1);f()}
   if(this.state=='walk'){this.wT-=dt;for(const u of this.units)if(!u.dead){const out=this.phase==1&&!u.side,dx=u.hx-u.x,dz=(out?u.hz-15:u.hz)-u.z,d=Math.hypot(dx,dz);u.mov=d>.15;if(u.mov){const s=Math.min(d,6.5*dt);u.x+=dx/d*s;u.z+=dz/d*s;u.face=Math.atan2(dx,dz)}else u.face=u.side?0:Math.PI}
-   if(this.wT<=0){if(this.phase==1){this.phase=2;this.wT=1.3;for(const u of this.units)if(!u.side&&!u.dead){u.x=u.hx;u.z=u.hz+7}this.next()}else this.state='fight'}return}
+   if(this.wT<=0){if(this.phase==1){this.phase=2;this.wT=1.3;for(const u of this.units)if(!u.side&&!u.dead){u.x=u.hx;u.z=u.hz+7}this.next()}else{this.state='fight';this.passivas()}}return}
   for(const u of this.units){if(u.dead)continue;
    if(u.regen)u.hp=Math.min(u.max,u.hp+u.max*u.regen*dt);
    for(const k in u.st){const s=u.st[k];if(!s)continue;s.d-=dt;if(k=='burn'||k=='poison'||k=='hot'){s.tk+=dt;if(s.tk>=1){s.tk-=1;if(k=='hot')this.cure(s.a,u,s.a.s.atk*s.v,1);else this.hit(s.a,u,s.v,{dot:1,raw:1});if(u.dead)break}}if(s.d<=0&&u.st[k]==s)delete u.st[k]}
-   if(u.dead)continue;this.bossTick(u,dt);u.mov=false;if(u.st.stun||u.st.freeze||u.ch)continue;
-   if(u.act){u.act.t+=dt;const a=u.act;if(!a.done&&a.t>=a.h){a.done=1;if(a.k=='ult'){this.emit('ultHit',{u});for(const f of u.def.ult.fxs)this.effect(u,f,u.ultK,1)}else if(a.k=='tec'){this.emit('tecHit',{u});for(const f of u.def.tec.fxs)this.effect(u,f,u.tecK,0)}else this.basic(u)}if(a.t>=a.d){u.act=null;u.aim=null}continue}
+   if(u.dead)continue;if(u.def.tec){u.tc-=dt;u.tc2-=dt}this.bossTick(u,dt);u.mov=false;if(u.st.stun||u.st.freeze||u.ch)continue;
+   if(u.act){u.act.t+=dt;const a=u.act;if(!a.done&&a.t>=a.h){a.done=1;if(a.k=='ult'){this.emit('ultHit',{u});for(const f of u.def.ult.fxs)this.effect(u,f,u.ultK,1)}else if(a.k=='tec'){this.emit('tecHit',{u,n:a.n});if(a.n==2)this.later(u.def.tec2.dl||0,()=>{if(!u.dead)for(const f of u.def.tec2.fxs)this.effect(u,f,u.tec2K,0)});else for(const f of u.def.tec.fxs)this.effect(u,f,u.tecK,0)}else this.basic(u)}if(a.t>=a.d){u.act=null;u.aim=null}continue}
    if(this.ready(u)&&(u.want||this.wantAuto(u))&&this.foes(u).length){u.tg=this.target(u);this.ult(u);continue}
-   if(u.def.tec&&(u.tc-=dt)<=0&&!u.st.silence){const F=this.foes(u),help=['ally','allies','me'].includes(u.def.tec.fxs[0].a);u.tg=this.target(u);const dd=u.tg?Math.hypot(u.tg.x-u.x,u.tg.z-u.z):99,rg=u.def.tec.fxs[0].a=='around'?u.def.tec.fxs[0].r:Math.max(u.s.rng+1,4);if(F.length&&(help?this.mates(u).some(x=>x.hp/x.max<.9):dd<rg+u.tg.rad)){u.tc=u.def.tec.cd;if(u.tg&&!help)u.face=Math.atan2(u.tg.x-u.x,u.tg.z-u.z);u.act={k:'tec',t:0,d:.85,h:.42};this.emit('tec',{u});continue}else u.tc=.4}
+   if(u.def.tec&&!u.st.silence&&(u.tc2<=0&&this.auto2(u,2)||u.tc<=0&&this.auto2(u,1)))continue;
    u.tgT=(this.t*2|0)%4==0;const t=u.tg=this.target(u);u.cd-=dt;if(!t)continue;
    const dx=t.x-u.x,dz=t.z-u.z,d=Math.hypot(dx,dz);u.face=Math.atan2(dx,dz);
    const reach=Math.max((u.s.rng>3?u.s.rng:.8)+t.rad+u.rad*.5,(u.rad+t.rad)*1.55);if(d>reach){const v=(u.cls=='assassino'?4.4:2.7)*(u.st.slow?.6:1)*dt;u.x+=dx/d*v;u.z+=dz/d*v;u.mov=true}

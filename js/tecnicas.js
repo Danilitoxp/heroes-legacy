@@ -1,8 +1,8 @@
 // ATAQUES BÁSICOS (arco de corte, clarão do cajado, cauda do projétil, toque do elemento) e TÉCNICAS de cada herói.
 import * as THREE from 'three';
-import {FX} from './fx.js?v=20261227zh';
-import {HM} from './moves.js?v=20261227zh';
-import {chao,col,choque,domo,astro,peca,enxame,mat,poe,FA,dep,roda,voa,bate,vai,pula,cl,sm,dir,med,RO} from './especiais.js?v=20261227zh';
+import {FX} from './fx.js?v=20261227zi';
+import {HM} from './moves.js?v=20261227zi';
+import {chao,col,choque,domo,astro,peca,enxame,mat,poe,FA,dep,roda,voa,bate,vai,pula,cl,sm,dir,med,RO} from './especiais.js?v=20261227zi';
 const PI=Math.PI,R=Math.random,sin=Math.sin,cos=Math.cos;
 // arco de corte: faixa grossa que varre de s0 a s1, miolo claro, borda na cor do herói e cauda que se desfaz
 const ARCO='vec2 p=(v-.5)*2.;float r=length(p),g=atan(p.y,p.x);float a=mod((hd-g)*sg+12.566,6.2832);float q=a/L;float w=n(vec2(g*.7+t*.8,r*1.3-t*1.2));float ta=pow(max(0.,1.-q),.62)*smoothstep(0.,.045,q);float re=.97-.03*w,ri=re-.46*gr*ta;float x=(r-ri)/max(.001,re-ri);float d2=step(q,1.)*smoothstep(0.,.14,x)*smoothstep(1.02,.93,x);float co=smoothstep(q*1.15-.28,q*1.15+.12,w*.75+.42);float al=d2*co*ta;vec3 col=mix(c,d,smoothstep(.45,.95,x)*(1.-q*.8));col=mix(col,vec3(1.),smoothstep(.72,.98,x)*(1.-q)*.9);gl_FragColor=vec4(col,clamp(al*1.5,0.,1.)*a0);';

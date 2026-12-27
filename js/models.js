@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227zh';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227zi';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
@@ -221,10 +221,10 @@ export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k
 const MESH=new Map();
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 export const hasMesh=id=>MESH.has(id);
-export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zh`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zh`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
+export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zi`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zi`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
 // objetos de cenário do Meshy
 export const PROPS=new Map();
-export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zh`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zh`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
+export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zi`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zi`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
 export function prop(id,x,y,z,h,ry=0){const p=PROPS.get(id);if(!p)return null;const m=new THREE.Mesh(p.g,toon({map:p.t,vertexColors:false,rim:.2}));m.material.side=THREE.DoubleSide;m.position.set(x,y,z);m.scale.setScalar(h);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.userData.keep=1;return m}
 const MH={n:1.95,big:2.15,small:1.6};
 function meshHuman(L,{D,tex}){const H=MH[L.b||'n'],b0=D.bones,p=k=>new V(...b0[k]).multiplyScalar(H),J=Object.fromEntries(Object.keys(b0).map(k=>[k,p(k)])),dn=new V(0,-1,0),al={},len={};
@@ -244,7 +244,7 @@ export class Char{
   const sk=new THREE.Skeleton(bs,M.inv?M.inv.map(m=>m.clone()):M.B.rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z)));this.sk=sk;const mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.bind(sk,new THREE.Matrix4());this.root.add(x);return x};
   this.mat=M.mesh?toon({map:M.tex,vertexColors:false,rim:.4}):toon();if(M.mesh&&skin)this.mat.userData.u.uHue.value=2.6;this.mesh=mk(M.main,this.mat);this.mesh.castShadow=shadow;this.line=mk(M.main,lineMat);if(M.glow)this.glow=mk(M.glow,glowMat);if(M.extra){this.mat2=toon();const e=mk(M.extra,this.mat2);e.castShadow=shadow;mk(M.extra,lineMat)}
   this.cur={};this.st='idle';this.t=Math.random()*5;this.at=0;this.d=1;this.w=0;this.flash=0;this.yo=0;this.rx=0;this.ry=0;this.sq=1}
- play(s,d=1){if(this.st=='death'&&s!='idle'&&s!='revive')return;if(s=='revive')s='idle';{const q=this.sq0||=seqOf(this.def.id,this.L);if(s=='attack'){this.mi=((this.mi??-1)+1)%q.a.length;this.mv=q.a[this.mi]}else if(s=='tec')this.mv=q.t;else if(s=='ult')this.mv=q.u;else this.mv=null}this.st=s;this.at=0;this.d=d}
+ play(s,d=1){if(this.st=='death'&&s!='idle'&&s!='revive')return;if(s=='revive')s='idle';{const q=this.sq0||=seqOf(this.def.id,this.L);if(s=='attack'){this.mi=((this.mi??-1)+1)%q.a.length;this.mv=q.a[this.mi]}else if(s=='tec')this.mv=this.tn==2&&q.t2||q.t;else if(s=='ult')this.mv=q.u;else this.mv=null}this.st=s;this.at=0;this.d=d}
  mode(s){if(['attack','ult','tec','hit','death','win'].includes(this.st)&&this.st!=s&&(this.st=='death'||this.st=='win'||this.at<this.d))return;if(this.st!=s){this.st=s;this.at=0}}
  update(dt){this.t+=dt;this.at+=dt;if((this.st=='attack'||this.st=='ult'||this.st=='tec'||this.st=='hit')&&this.at>=this.d){this.st='idle';this.at=0}
   const P={},hum=this.M.kind=='human';this.y=0;this.pz=0;this.px=0;this.rX=0;this.rY=0;this.rZ=0;this.SQ=[1,1];const p=Math.min(1,this.at/this.d),ac=this.st=='attack'||this.st=='ult'||this.st=='tec';

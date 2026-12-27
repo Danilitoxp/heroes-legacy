@@ -1,7 +1,7 @@
 // PROGRESSÃO, ECONOMIA, INVENTÁRIO, INVOCAÇÃO e SALVAMENTO
-import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zh';
-import * as R from './runas.js?v=20261227zh';
-import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zh';
+import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zi';
+import * as R from './runas.js?v=20261227zi';
+import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zi';
 export const VER=1,KEY='heroes-legacy-v1';
 export let S=null;
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -39,12 +39,12 @@ export function runasDe(id){const h=S.heroes[id],P=R.pede(HERO[id].c,h.av||0),fa
 export function embute(id,i){const x=runasDe(id)[i];if(!x||x.on||!S.runas[x.r]||S.heroes[id].lv<x.lv)return false;S.runas[x.r]--;S.heroes[id].ru=(S.heroes[id].ru||0)|1<<i;save();return x.r}
 export const podeAvancar=id=>{const l=runasDe(id);return l.length>0&&l.every(x=>x.on)};
 export function avanca(id){if(!podeAvancar(id))return false;const h=S.heroes[id];h.av=(h.av||0)+1;h.ru=0;save();return h.av}
-export const pasOf=id=>{const h=S.heroes[id];return HERO[id].pas.filter((p,i)=>i==0?h.lv>=10||(h.av||0)>=1:h.star>=2||h.lv>=30||(h.av||0)>=4)};
+export const pasOf=id=>{const h=S.heroes[id];return HERO[id].pas.filter((p,i)=>i==0||h.star>=2||h.lv>=30||(h.av||0)>=4)};
 export const powOf=s=>Math.round(s.atk*3.2+s.hp*.32+s.def*3.4+s.crit*s.atk*2);
 export const power=id=>Math.round(powOf(heroStats(id))*(1+.02*(S.heroes[id].b+S.heroes[id].u+(S.heroes[id].t||1)-3)+.04*pasOf(id).length+.12*((marcas(id).ult||0)+(marcas(id).tec||0))));
 export const teamPower=(t=S.team)=>t.reduce((a,i)=>a+(i?power(i):0),0);
 export const skillK=l=>1+.07*(l-1);
-export function allySpec(id){const h=S.heroes[id],B=marcas(id);return{def:HERO[id],key:id,lv:h.lv,star:starOf(id),stats:heroStats(id),pas:pasOf(id),ultK:skillK(h.u)*(1+(B.ult||0)),basK:skillK(h.b),tecK:skillK(h.t||1)*(1+(B.tec||0)),skin:S.skin[id]?.on}}
+export function allySpec(id){const h=S.heroes[id],B=marcas(id);return{def:HERO[id],key:id,lv:h.lv,star:starOf(id),stats:heroStats(id),pas:pasOf(id),ultK:skillK(h.u)*(1+(B.ult||0)),basK:skillK(h.b),tecK:skillK(h.t||1)*(1+(B.tec||0)),tec2K:skillK(h.b||1)*(1+(B.tec||0)),skin:S.skin[id]?.on}}
 export function foeSpec(e,mul){const d=defOf(e.id),s=calc({...d,r:3},e.lv,0);let H=mul.hp,A=mul.atk;if(e.elite){H*=1.7;A*=1.15}if(e.boss){H*=(e.boss>=1?4.6:3.4)*(e.boss>=1?(d.hpm||1):1);A*=e.boss>=1?1.25:1.1}
  s.hp*=H;s.atk*=A;s.def*=mul.def;if(e.boss){s.rng=Math.max(s.rng,2);s.spd*=.85;if(d.c=='mago')s.rng=4}
  return{def:d,key:d.id,lv:e.lv,stats:s,pas:e.pas||[],boss:e.boss||0,elite:e.elite,mech:e.mech,minion:(e.mech||d.mech)=='summon'?foeSpec({id:e.minion||d.minion,lv:e.lv},{...mul,hp:mul.hp*.55}):null}}
