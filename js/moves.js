@@ -73,6 +73,19 @@ export const HM={
  drakar:{a:['sopro','arremesso','aponta'],t:'sopro',t2:'garra',u:'grito',c:'#ff7a2a',pj:{s:'fire',z:.34,h:.3,c2:'#ffd35a'},run:'braços'},
  vesper:{a:['giro','corteE','ascendente'],t:'mortal',t2:'giro',u:'mergulho',c:'#ff4a6a',run:'ninja'},
  thalassor:{a:['estoque','corteE','martelada'],t:'giro',t2:'cravar',u:'cravar',c:'#6ff0e6',run:'pesado'},
- iris:{a:['tiroSalto','tiroGiro','tiro'],t:'tiroAlto',t2:'tiroGiro',u:'tiroSalto',c:'#ffe27a',pj:{s:'bolt',z:1,h:0,c2:'#ff9ad0'},run:'braços'}
+ iris:{a:['tiroSalto','tiroGiro','tiro'],t:'tiroAlto',t2:'tiroGiro',u:'tiroSalto',c:'#ffe27a',pj:{s:'bolt',z:1,h:0,c2:'#ff9ad0'},run:'braços'},
+ // inimigos humanoides
+ casca:{a:['martelada','socoD','cabecada'],u:'saltoEsmaga',c:'#a4d050',run:'pesado'},
+ saqueador:{a:['corteD','rasteira','corteE'],u:'giro',c:'#ffd08a',run:'ninja'},
+ enfaixado:{a:['estoque','escudada','corteE'],u:'cravar',c:'#5ff0ff',run:'pesado'},
+ naufrago:{a:['cutelo','escudada','corteE'],u:'giro',c:'#7ff0ff',run:'pesado'},
+ ferreiro:{a:['martelada','cutelo','cabecada'],u:'saltoEsmaga',c:'#ffa02a',run:'pesado'},
+ diabrete:{a:['arremesso','rodopio','aponta'],u:'levitar',c:'#ff8a2a',pj:{s:'fire',z:.24,h:.8,c2:'#ffe27a'},run:'leve'},
+ eco:{a:['corteE','estoque','giro'],u:'investida',c:'#b9b4ff',run:'leve'},
+ oco:{a:['cutelo','corteD','chute'],u:'saltoEsmaga',c:'#c9b4ff',run:'pesado'},
+ raizgor:{a:['martelada','socoD','socoE'],u:'grito',c:'#c8ff4a',run:'pesado'},
+ khepur:{a:['cajado','corteD','cabecada'],u:'erguer',c:'#ffcf4a',run:'pesado'},
+ magnar:{a:['socoD','martelada','socoE'],u:'saltoEsmaga',c:'#ff7a1a',run:'pesado'},
+ semnome:{a:['corteE','erguer','giro'],u:'levitar',c:'#c9b4ff',run:'leve'}
 };
 export const seqOf=(id,L)=>HM[id]||{a:POR[L.atk||'slash']||POR.slash};

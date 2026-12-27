@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227zj';
-import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zj';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227zk';
+import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zk';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
@@ -218,7 +218,7 @@ export function skinLook(L){const r={};for(const k in L){const v=L[k];r[k]=v;if(
 // criaturas do Blender: guardam ossos e malha prontos; a arma em cena continua montada pelo jogo
 const BICHO=new Map();
 function bicho(L,D){const B=bonesOf(D.b),o={main:D.main,glow:D.glow,B,kind:D.kind,h:D.h,bl:1};if(L.R||L.L){const b=new Build(B),X={trim:'#d9b04a',...L};if(L.R)W[L.R](b,'wR',X);if(L.L)W[L.L](b,'wL',X);const w=b.merge();o.extra=w.main;if(w.glow)o.glow2=w.glow}return o}
-export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zj`)).default));cache.delete(id)}
+export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zk`)).default));cache.delete(id)}
 export const temBicho=id=>BICHO.has(id);
 const cache=new Map();
 const R={human,beast,blob,float:floater};
@@ -227,10 +227,10 @@ export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k
 const MESH=new Map();
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 export const hasMesh=id=>MESH.has(id);
-export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zj`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zj`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
+export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zk`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zk`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
 // objetos de cenário do Meshy
 export const PROPS=new Map();
-export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zj`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zj`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
+export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zk`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zk`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
 export function prop(id,x,y,z,h,ry=0){const p=PROPS.get(id);if(!p)return null;const m=new THREE.Mesh(p.g,toon({map:p.t,vertexColors:false,rim:.2}));m.material.side=THREE.DoubleSide;m.position.set(x,y,z);m.scale.setScalar(h);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.userData.keep=1;return m}
 const MH={n:1.95,big:2.15,small:1.6};
 function meshHuman(L,{D,tex}){const H=MH[L.b||'n'],b0=D.bones,p=k=>new V(...b0[k]).multiplyScalar(H),J=Object.fromEntries(Object.keys(b0).map(k=>[k,p(k)])),dn=new V(0,-1,0),al={},len={};
@@ -248,7 +248,7 @@ export class Char{
   const bs=M.B.names.map((n,i)=>{const o=new THREE.Bone();o.name=n;const d=M.B.def[i];o.position.set(d[2],d[3],d[4]);return o});M.B.par.forEach((p,i)=>p>=0&&bs[p].add(bs[i]));this.bones=Object.fromEntries(bs.map((o,i)=>[M.B.names[i],o]));this.rest=Object.fromEntries(bs.map((o,i)=>[M.B.names[i],o.position.clone()]));
   this.root.add(bs[0]);bs[0].updateMatrixWorld(true);this.root.updateMatrixWorld(true);
   const sk=new THREE.Skeleton(bs,M.inv?M.inv.map(m=>m.clone()):M.B.rest.map(r=>new THREE.Matrix4().makeTranslation(-r.x,-r.y,-r.z)));this.sk=sk;const mk=(g,m)=>{const x=new THREE.SkinnedMesh(g,m);x.frustumCulled=false;x.bind(sk,new THREE.Matrix4());this.root.add(x);return x};
-  this.mat=M.mesh?toon({map:M.tex,vertexColors:false,rim:.4}):toon();if(M.mesh&&skin)this.mat.userData.u.uHue.value=2.6;this.mesh=mk(M.main,this.mat);this.mesh.castShadow=shadow;this.line=mk(M.main,lineMat);if(M.glow)this.glow=mk(M.glow,glowMat);if(M.glow2)mk(M.glow2,glowMat);if(M.extra){this.mat2=toon();const e=mk(M.extra,this.mat2);e.castShadow=shadow;mk(M.extra,lineMat)}
+  this.mat=M.mesh?toon({map:M.tex,vertexColors:false,rim:.4}):toon(M.bl?{rim:.9}:{});if(M.mesh&&skin)this.mat.userData.u.uHue.value=2.6;this.mesh=mk(M.main,this.mat);this.mesh.castShadow=shadow;this.line=mk(M.main,lineMat);if(M.glow)this.glow=mk(M.glow,glowMat);if(M.glow2)mk(M.glow2,glowMat);if(M.extra){this.mat2=toon();const e=mk(M.extra,this.mat2);e.castShadow=shadow;mk(M.extra,lineMat)}
   this.cur={};this.st='idle';this.t=Math.random()*5;this.at=0;this.d=1;this.w=0;this.flash=0;this.yo=0;this.rx=0;this.ry=0;this.sq=1}
  play(s,d=1){if(this.st=='death'&&s!='idle'&&s!='revive')return;if(s=='revive')s='idle';{const q=this.sq0||=seqOf(this.def.id,this.L);if(s=='attack'){this.mi=((this.mi??-1)+1)%q.a.length;this.mv=q.a[this.mi]}else if(s=='tec')this.mv=this.tn==2&&q.t2||q.t;else if(s=='ult')this.mv=q.u;else this.mv=null}this.st=s;this.at=0;this.d=d}
  mode(s){if(['attack','ult','tec','hit','death','win'].includes(this.st)&&this.st!=s&&(this.st=='death'||this.st=='win'||this.at<this.d))return;if(this.st!=s){this.st=s;this.at=0}}
@@ -263,6 +263,7 @@ export class Char{
   const k2=1-Math.exp(-dt*20),rt=B.root,y0=this.yo;this.yo+=(this.y-this.yo)*k2;this.pzz=(this.pzz||0)+(this.pz-(this.pzz||0))*k2;this.pxx=(this.pxx||0)+(this.px-(this.pxx||0))*Math.min(1,dt*8);
   const le=hum&&!fl?Math.max(-.2,Math.min(.24,(this.ga||0)*.045)):0;if(fl)this.rx=this.rX;else this.rx+=(this.rX+le-this.rx)*k2;this.rz0=(this.rz0||0)+(this.rZ-(this.rz0||0))*k2;
   rt.position.set(this.pxx,this.yo+(fl?.75*(1-Math.cos(this.rx)):0),this.pzz-(fl?.75*Math.sin(this.rx):0));this.ry=this.rY;rt.rotation.set(this.rx,this.ry,this.rz0);B.hips.scale.set(this.SQ[0],this.SQ[1],this.SQ[0]);
+  if(this.T||this._t){const Q=this.rest;for(const k in(this.T||this._t)){const o=this.T?.[k],b=B[k];if(b&&k!='root')b.position.set(Q[k].x+(o?.[0]||0),Q[k].y+(o?.[1]||0),Q[k].z+(o?.[2]||0))}this._t=this.T}if(this.E)for(const k in this.E)B[k]?.scale.set(...this.E[k]);
   // esticar no salto e achatar na queda (mola), com volume preservado
   if(hum&&dt>0){const vy=(this.yo-y0)/dt;this.sv??=0;this.sy??=1;if((this.vy0||0)<-1.6&&vy>-.7)this.sv-=Math.min(3.4,-this.vy0*.75);this.vy0=vy;const al=1+Math.max(-.05,Math.min(.1,vy*.022));for(let q=0;q<n;q++){this.sv+=((al-this.sy)*560-2*.34*23.6*this.sv)*h;this.sy+=this.sv*h}const y=Math.max(.78,Math.min(1.2,this.sy)),x=1/Math.sqrt(y);rt.scale.set(x,y,x)}
   this.fita?.passo(dt);

@@ -1,7 +1,7 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227zj';
-import {ENEMIES,defOf} from './heroes.js?v=20261227zj';
+import {Char} from './models.js?v=20261227zk';
+import {ENEMIES,defOf} from './heroes.js?v=20261227zk';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
@@ -27,9 +27,9 @@ function thumbRender(k,big,id,def){
  // updates extras p/ a suavização dos ossos (rate 22) alcançar a pose-alvo sem avançar o golpe.
  // Golpes de giro/mortal (de costas) e sutis (acorde/leitura/sopro): pula p/ o próximo.
  for(let i=0;i<16;i++)c.update(.05);
- c.play('attack',1);for(let i=0;i<4&&['giro','rasteira','mortal','rodopio','solo','tiroGiro','acorde','leitura','sopro'].includes(c.mv);i++)c.play('attack',1);
+ const bl=c.M.bl;if(bl){c.luta=1;c.t=1.2;for(let i=0;i<30;i++)c.update(1/30)}else c.play('attack',1);for(let i=0;i<4&&['giro','rasteira','mortal','rodopio','solo','tiroGiro','acorde','leitura','sopro'].includes(c.mv);i++)c.play('attack',1);
  for(let i=0;i<23;i++)c.update(1/60);
- for(let i=0;i<14;i++){c.at=.35;c.update(1/30)}
+ for(let i=0;i<14&&!bl;i++){c.at=.35;c.update(1/30)}
  const g=c.root;g.rotation.y=big?-.3:-.38;ts.add(g);const kd=c.M.kind,s=def.look.s||1;
  // enquadramento BUSTO/ROSTO grande (referencia): camera perto, mirando cabeca/tronco,
  // arma/braco de ataque entrando no quadro; fundo transparente, cor por estado no CSS.
@@ -40,10 +40,12 @@ function thumbRender(k,big,id,def){
  if(kd=='beast'){g.rotation.y=-.55;y=H*.62;V=H*.95}
  else if(kd=='blob'){y=H*.44;V=H*.86}
  else if(kd=='float'){y=H*.61;V=H*.68}
+ else if(bl&&kd!='human'){g.rotation.y=kd=='quad'||kd=='dragao'?-.62:-.42;y=H*({broto:.56,gelatina:.52,quad:.68,dragao:1.0,escorpiao:.5,djinn:.76}[kd]??.62);V=H*({broto:1.2,gelatina:1.35,quad:1.12,dragao:.95,escorpiao:1.35,djinn:.62}[kd]??.78)}
+ else if(c.M.bl){g.rotation.y=-.3;y=(hb??H*.7)+H*.03;V=H*(def.look.b=='big'?.6:def.look.b=='small'?.78:.6)}
  else if(c.M.mesh){y=(hb??H*.58)+H*.10;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.70:.60)}
  else{y=(hb??H*.72)-H*.08;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.80:.72)}
  // inimigos em foto grande (apresentação de chefe): corpo inteiro
- if(big&&ENEMIES[id]){y=H*(kd=='beast'?.78:.54);V=H*(kd=='beast'?2.2:1.4)}
+ if(big&&ENEMIES[id]&&c.M.bl){y=H*(kd=='dragao'?.85:.56);V=H*({quad:1.35,dragao:1.75,escorpiao:1.7,gelatina:1.5}[kd]??1.32)}else if(big&&ENEMIES[id]){y=H*(kd=='beast'?.78:.54);V=H*(kd=='beast'?2.2:1.4)}
  const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;
  // captura com validacao: quadro vazio ou preto opaco (camera dentro do modelo) tenta de
  // novo mais longe; nunca entrega dataURL preto p/ o cartao

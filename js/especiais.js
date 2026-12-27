@@ -1,10 +1,10 @@
 // ESPECIAIS: conjuração (cj) e impacto (h) próprios de cada herói. Peças 3D do Blender (m/efeitos.js),
 // chão vivo por elemento, colunas, domos e astros em shader, e enxames de peças (penas, páginas, pétalas...).
 import * as THREE from 'three';
-import D from './m/efeitos.js?v=20261227zj';
-import {geo} from './portal.js?v=20261227zj';
-import {FX} from './fx.js?v=20261227zj';
-import {ELEMS} from './heroes.js?v=20261227zj';
+import D from './m/efeitos.js?v=20261227zk';
+import {geo} from './portal.js?v=20261227zk';
+import {FX} from './fx.js?v=20261227zk';
+import {ELEMS} from './heroes.js?v=20261227zk';
 const PI=Math.PI,R=Math.random,sin=Math.sin,cos=Math.cos;
 export const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},vai=(a=1)=>(R()-.5)*2*a,pula=x=>{x=cl(x);const q=x-1;return 1+2.7*q*q*q+1.7*q*q};
 const GEO={},g3=n=>GEO[n]||=geo(D[n]);
@@ -120,7 +120,7 @@ export const runa=(fx,x,z,r,c,d,a)=>{const m=PORCOR[String(c).toLowerCase()]??4;
 FX.chao=runa;
 export function especial(fx,u,T,c){const e=ESP[u.def.id];if(!e)return false;const q=med(T,u),m=T[0]||u;e.h(fx,u,T,HC(u)||c,m,q,m==u?u.face:dir(u,q));return true}
 export function conjura(fx,u,c){const e=ESP[u.def.id];if(!e)return false;e.cj(fx,u,HC(u)||c);return true}
-import {HM} from './moves.js?v=20261227zj';
+import {HM} from './moves.js?v=20261227zk';
 const HC=u=>HM[u.def.id]?.c;
 
 // deixa os efeitos compilados antes da luta (uma cópia de cada material fica viva para não recompilar)
