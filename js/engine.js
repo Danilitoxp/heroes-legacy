@@ -1,13 +1,13 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227y';
-import {ENEMIES,defOf} from './heroes.js?v=20261227y';
+import {Char} from './models.js?v=20261227z';
+import {ENEMIES,defOf} from './heroes.js?v=20261227z';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
  let last=performance.now();R.setAnimationLoop(t=>{let dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(document.hidden||E.manual)return;frame(dt)});
  cv.addEventListener('webglcontextlost',e=>e.preventDefault())}
-export function frame(dt){E.time+=dt;for(let i=0,n=E.pause?4:1;i<n&&Q.length;i++)thumbs();if(E.cur&&!E.pause){E.cur.update(dt);R.render(E.cur.scene,E.cur.camera);acc+=dt;cnt++;if(cnt>=90){E.fps=cnt/acc;if(E.fps<40&&pr>1.1&&!E.manual){pr=Math.max(1,pr-.3);resize()}acc=cnt=0}}}
+export function frame(dt){E.time+=dt;for(let i=0,n=E.pause?4:1;i<n&&Q.length;i++)thumbs();if(E.cur&&!E.pause){E.cur.update(dt);if(E.cur.render)E.cur.render(R);else R.render(E.cur.scene,E.cur.camera);acc+=dt;cnt++;if(cnt>=90){E.fps=cnt/acc;if(E.fps<40&&pr>1.1&&!E.manual){pr=Math.max(1,pr-.3);resize()}acc=cnt=0}}}
 export function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setPixelRatio(pr);R.setSize(w,h,false);E.w=w;E.h=h;E.cur?.resize?.(w,h)}
 export function quality(hq){pr=hq?Math.min(devicePixelRatio||1,2):1;R.shadowMap.enabled=!!hq;resize();E.cur?.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
 export function show(v){E.cur?.leave?.();E.cur=v;v.resize?.(E.w,E.h);v.enter?.()}

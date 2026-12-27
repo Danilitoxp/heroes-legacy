@@ -1,5 +1,5 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic,pic} from './icons.js?v=20261227y';import {RARC,ELEMS} from './heroes.js?v=20261227y';import {thumb,want,THREE,E} from './engine.js?v=20261227y';
+import {ic,pic} from './icons.js?v=20261227z';import {RARC,ELEMS} from './heroes.js?v=20261227z';import {thumb,want,THREE,E} from './engine.js?v=20261227z';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
 // (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.
@@ -26,9 +26,10 @@ export class Hud{
  bossIntro(u,i,n){this.w=[i,n];const e=$(`<div class="bint" style="--c:${ELEMS[u.el].c}"><i></i><i></i>${img(u.def.id,1)}<div><small>${u.boss>=1?'Chefe do mundo':'Chefe da fase'}</small>${u.def.n.split(',')[0]}<em>${u.def.n.split(',')[1]||''}</em></div></div>`);this.el.append(e);setTimeout(()=>e.remove(),1950)}
  flashT(t){this.el.querySelector('.wv')?.remove();const e=$(`<div class="wv">${t}</div>`);this.el.append(e);setTimeout(()=>e.remove(),1400)}
  cut(u){this.el.querySelector('.cut')?.remove();const e=$(`<div class="cut" style="--c:${ELEMS[u.el].c}">${img(u.def.id)}<div><small>${u.def.n}</small>${u.def.ult.n}</div></div>`);this.el.append(e);setTimeout(()=>e.remove(),1150)}
+ // contador e moldura de vida dos alvos enquanto mira
+ alvos(S){const n=S?S.size:-1;if(n!=this._na){this._na=n;let e=this.el.querySelector('.nalvo');if(n<0)e?.remove();else{if(!e){e=$('<div class="nalvo"></div>');this.el.append(e)}const al=n&&[...S].every(o=>!o.u.side);e.className='nalvo'+(n?al?' cura':'':' zero');e.textContent=n?`${n} ${al?(n>1?'aliados':'aliado'):(n>1?'inimigos na mira':'inimigo na mira')}`:'Nenhum inimigo na mira'}}for(const o of this.b){const q=!!S?.has(o);if(q!=o._al){o._al=q;o.el.classList.toggle('alvo',q)}}}
  charge(u){this.ch=u}
  broke(){this.ch=null;this.flashT('Quebrado!')}
- tip(t,d=5000){this.el.querySelector('.tip')?.remove();const e=$(`<div class="tip">${t}</div>`);this.el.append(e);setTimeout(()=>e.remove(),d)}
  frame(V,dt){const cam=V.camera,W=E.w,H=E.h;for(const o of this.b){const u=o.u;if(u.dead)continue;const r=o.c.root.position;v.set(r.x,o.c.height+.22,r.z).project(cam);o.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;const k=u.hp/u.max;if(k!=o._h){o._h=k;o.hb.style.transform=`scaleX(${k})`;o.el.classList.toggle('cheia',k>.995)}const s=Math.min(1,u.sh/u.max);if(s!=o._s){o._s=s;o.sb.style.transform=`scaleX(${s})`}if(o.eb&&u.en!=o._e){o._e=u.en;o.eb.style.transform=`scaleX(${u.en/100})`}}
   for(let i=0;i<this.n.length;i++){const n=this.n[i];n.t-=dt;if(n.t<=0){n.e.remove();this.n.splice(i--,1);continue}v.copy(n.p).project(cam);n.e.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`}
   for(const p of this.pc.values()){const u=p.u,k=u.hp/u.max;if(k!=p.k){p.k=k;p.h.style.transform=`scaleX(${k})`}if(u.en!=p.e){p.e=u.en;p.m.style.transform=`scaleX(${u.en/100})`}const rd=this.sim.ready(u)&&this.sim.state=='fight';if(rd!=p.rd){p.rd=rd;p.c.classList.toggle('rd',rd);if(rd)V.onReady?.()}if(u.dead!=p.d){p.d=u.dead;p.c.classList.toggle('dd',u.dead)}}
