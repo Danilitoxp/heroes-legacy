@@ -1,24 +1,24 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227zk';
-import {HM} from './moves.js?v=20261227zk';
-import {conjura,especial,aquece,enxame,voa,chao,col,choque,astro,peca} from './especiais.js?v=20261227zk';
-import {tecnica,toque} from './tecnicas.js?v=20261227zk';
-import {tecnica2,passiva} from './tecnicas2.js?v=20261227zk';
-import * as SOM from './sons.js?v=20261227zk';
-import {FALAS} from './vozes.js?v=20261227zk';
-import {toca,fala,carregaVoz} from './audio.js?v=20261227zk';
-import {FX,castFX,TEX} from './fx.js?v=20261227zk';
-import {Build,box,cyl,sph} from './models.js?v=20261227zk';
-import {finish} from './world.js?v=20261227zk';
-import PEDESTAL from './m/pedestal.js?v=20261227zk';
-import {geo} from './portal.js?v=20261227zk';
-import {battleWorld} from './arena.js?v=20261227zk';
-import {hubWorld,stageWorld,lights,HUBPOI} from './world.js?v=20261227zk';
-import {E,ptH,show} from './engine.js?v=20261227zk';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227zk';
-import {S} from './progress.js?v=20261227zk';
-import {sfx,somCena} from './audio.js?v=20261227zk';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227zl';
+import {HM} from './moves.js?v=20261227zl';
+import {conjura,especial,aquece,enxame,voa,chao,col,choque,astro,peca} from './especiais.js?v=20261227zl';
+import {tecnica,toque} from './tecnicas.js?v=20261227zl';
+import {tecnica2,passiva} from './tecnicas2.js?v=20261227zl';
+import * as SOM from './sons.js?v=20261227zl';
+import {FALAS} from './vozes.js?v=20261227zl';
+import {toca,fala,carregaVoz} from './audio.js?v=20261227zl';
+import {FX,castFX,TEX} from './fx.js?v=20261227zl';
+import {Build,box,cyl,sph} from './models.js?v=20261227zl';
+import {finish} from './world.js?v=20261227zl';
+import PEDESTAL from './m/pedestal.js?v=20261227zl';
+import {geo} from './portal.js?v=20261227zl';
+import {battleWorld} from './arena.js?v=20261227zl';
+import {hubWorld,stageWorld,lights,HUBPOI} from './world.js?v=20261227zl';
+import {E,ptH,show} from './engine.js?v=20261227zl';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227zl';
+import {S} from './progress.js?v=20261227zl';
+import {sfx,somCena} from './audio.js?v=20261227zl';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -78,7 +78,7 @@ export class HeroView{
   lights(s,{hemi:['#fff0e0','#6a4a5a',1.75],dl:['#fff0d6',2.7]},{r:4,pos:[-3,6,5]});const k=new THREE.DirectionalLight('#ffa050',1.5);k.position.set(2,3,-5);s.add(k);
   const uB={value:.95},m=o=>{const x=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,...o});x.onBeforeCompile=q=>{q.uniforms.uB=uB;q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=outgoingLight*.45+vColor.rgb*uB;\n#include <opaque_fragment>').replace('void main() {','uniform float uB;\nvoid main() {')};return x};
   this.ped=new THREE.Group();this.ped.scale.set(.8,.8,.8);this.ped.position.y=-.01;for(const[k,o]of[['pedra',{}],['ouro',{roughness:.35,metalness:.5}]]){const x=new THREE.Mesh(geo(PEDESTAL[k]),m(o));x.receiveShadow=true;this.ped.add(x)}this.joia=new THREE.MeshBasicMaterial({color:'#7fe0ff'});this.ped.add(new THREE.Mesh(geo(PEDESTAL.joia),this.joia));s.add(this.ped);
-  this.bg=new THREE.Scene();new THREE.TextureLoader().load('ui/fundo-escuro.webp?v=20261227zk',x=>{x.colorSpace=THREE.SRGBColorSpace;this.bg.background=this.tx=x;this.cobre()});this.bg.background=new THREE.Color('#1a1220');
+  this.bg=new THREE.Scene();new THREE.TextureLoader().load('ui/fundo-escuro.webp?v=20261227zl',x=>{x.colorSpace=THREE.SRGBColorSpace;this.bg.background=this.tx=x;this.cobre()});this.bg.background=new THREE.Color('#1a1220');
   // feixe do avanço: cilindro de luz e dois anéis que sobem
   const lz=(g,f)=>{const x=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{a:{value:0},t:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float a,t;void main(){'+f+'}'}));x.renderOrder=5;x.visible=false;s.add(x);return x};
   this.fei=lz(new THREE.CylinderGeometry(1.25,1.05,7,36,1,true).translate(0,3.5,0),'float r=.62+.38*sin(v.x*38.+t*2.)*sin(v.x*17.-t*3.);float f=pow(1.-v.y,1.3)*r;gl_FragColor=vec4(mix(vec3(1.,.72,.2),vec3(1.,.97,.8),f)*f*1.25,f*a);');
@@ -98,7 +98,7 @@ export class HeroView{
  render(R){if(this.n--<=0){this.n=12;this.medir()}const z=R.getSize(this.z||=new THREE.Vector2()),W=z.x,H=z.y;R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(this.bg,this.camera);const j=this.j;if(j){const x=j[0]*W,w=j[2]*W,h=j[3]*H,y=H-j[1]*H-h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);if(this.dm&&this.demo?.v)this.demo.render(R,w/h);else R.render(this.scene,this.camera)}R.setScissorTest(false);R.setViewport(0,0,W,H)}
 }
 // ---------------- INVOCAÇÃO
-export {SummonView} from './portal.js?v=20261227zk';
+export {SummonView} from './portal.js?v=20261227zl';
 // ---------------- FONTE DOS DESEJOS (baús 3D Meshy sobre a câmara do tesouro)
 // Fundo tesouro.webp como plano da cena (cover calculado no resize); HTML (placas/painel)
 // fica por cima. Baú x_bau: peça única do Meshy dividida em base+tampa pelo plano da
@@ -115,7 +115,7 @@ export class FonteView{
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227zk',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227zl',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;

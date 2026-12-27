@@ -1,7 +1,7 @@
 // TERCEIRA HABILIDADE (automática aos 20 s) e PASSIVA (desde o início) de cada herói: efeitos visuais.
-import {FX} from './fx.js?v=20261227zk';
-import {HM} from './moves.js?v=20261227zk';
-import {chao,col,choque,domo,astro,peca,enxame,dep,roda,voa,vai,pula,cl,sm,dir,med,RO} from './especiais.js?v=20261227zk';
+import {FX} from './fx.js?v=20261227zl';
+import {HM} from './moves.js?v=20261227zl';
+import {chao,col,choque,domo,astro,peca,enxame,dep,roda,voa,vai,pula,cl,sm,dir,med,RO} from './especiais.js?v=20261227zl';
 const PI=Math.PI,R=Math.random,sin=Math.sin,cos=Math.cos;
 const linha=(f,u,y,n,passo,ini,g)=>{for(let i=0;i<n;i++)dep(f,ini+i*passo,()=>{const d=.9+i*1.05;g(u.x+sin(y)*d,u.z+cos(y)*d,i)})};
 const anel=(n,x,z,r,g,ini=0)=>{for(let i=0;i<n;i++){const a=ini+i*2*PI/n;g(x+cos(a)*r,z+sin(a)*r,a,i)}};

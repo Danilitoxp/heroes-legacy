@@ -1,7 +1,7 @@
 // PROGRESSÃO, ECONOMIA, INVENTÁRIO, INVOCAÇÃO e SALVAMENTO
-import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zk';
-import * as R from './runas.js?v=20261227zk';
-import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zk';
+import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zl';
+import * as R from './runas.js?v=20261227zl';
+import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zl';
 export const VER=1,KEY='heroes-legacy-v1';
 export let S=null;
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -137,6 +137,10 @@ export function arenaFoe(k){ // times controlados por IA, montados com heróis r
  add(by(['tanque']));add(by(['guerreiro','assassino']));add(by(['mago']));add(by(['arqueiro','suporte']));add(by(['curandeiro']));
  const L=Math.max(1,Math.round((S.team.reduce((x,i)=>x+(i?S.heroes[i].lv:0),0)/Math.max(1,S.team.filter(Boolean).length))+[-2,0,2][k])),m=[.68,.84,1][k]*Math.min(1.25,.78+(S.arena.pts-1000)*.0004);
  return{n:['Bronze','Prata','Ouro'][k]+' · Esquadra '+['Alba','Brisa','Cinza','Delta','Éter','Fulgor','Gávea','Hera'][seed%8],pts,k,gain:[12,20,32][k],team:team.map(d=>{const s=calc(d,L,1);s.hp*=m;s.atk*=m;return{def:d,key:d.id,lv:L,star:Math.min(6,d.r+1),stats:s,pas:L>=10?[d.pas[0]]:[]}})}}
+// ligas da arena (contra equipes do jogo): cada promoção dá um prêmio, uma vez só
+export const LIGAS=[['Madeira',0],['Bronze',950],['Prata',1150],['Ouro',1400],['Platina',1750],['Lenda',2200]].map(([n,p],i)=>({n,p,i,r:{gems:60*i,tickets:i>1?i-1:0,ref:5*i}}));
+export const liga=()=>LIGAS.filter(l=>S.arena.pts>=l.p).at(-1);
+export const premioLiga=()=>{const l=(S.arena.lp||1)+1;return l<=liga().i?LIGAS[l]:null};
 export const DUNS=[{id:'ouro',n:'Cofre Dourado',d:'Muito ouro',foes:['ferreiro','enfaixado','saqueador'],w:1,r:g=>({gold:2500+g*160})},{id:'tomo',n:'Biblioteca Alada',d:'Tomos de experiência',foes:['eco','olho','fatuo'],w:4,r:g=>({tomes:22+(g*.7|0)})},{id:'ess',n:'Veio de Essência',d:'Essência e pedras de refino',foes:['gelatina','floco','casca'],w:2,r:g=>({ess:8+(g*.16|0),ref:8+(g*.12|0)})}];
 export function dungeon(d){const g=Math.max(2,S.prog-2),lv=enemyLv(g),m=foeMul(g),T=k=>Array.from({length:k},(_,i)=>foeSpec({id:d.foes[i%3],lv,elite:k>3&&i==0},m));return{waves:[T(3),T(4)],world:d.w,rew:d.r(g)}}
 export function titan(){const w=new Date().getDay()%5,g=Math.max(5,S.prog),lv=enemyLv(g),m=foeMul(g),id=['raizgor','khepur','ysgrim','magnar','semnome'][w],s=foeSpec({id,lv,boss:1},m);const ref=s.stats.hp;s.stats.hp*=12;return{waves:[[s]],world:w,ref,def:ENEMIES[id],tiers:[.4,1,2,3.5,6],rew:t=>({gold:1500*t+g*30*t,gems:30*t,ess:4*t,tickets:t>=4?1:0})}}

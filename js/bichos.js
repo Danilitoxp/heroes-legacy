@@ -1,6 +1,6 @@
 // INIMIGOS E CHEFES modelados no Blender (m/<id>.js): leitura da malha com ossos e animação própria de cada um.
 import * as THREE from 'three';
-import {MOVES} from './moves.js?v=20261227zk';
+import {MOVES} from './moves.js?v=20261227zl';
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 const LIN=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
 function malha(D){const n=D.n,g=new THREE.BufferGeometry(),q=dec(Int16Array,D.p),P=new Float32Array(n*3),m=dec(Int8Array,D.N),N=new Float32Array(n*3),c=dec(Uint8Array,D.c),C=new Float32Array(n*3),bi=dec(Uint8Array,D.i),bw=dec(Uint8Array,D.w),si=new Uint16Array(n*4),sw=new Float32Array(n*4),on=new Float32Array(n*3),mp=new Map();

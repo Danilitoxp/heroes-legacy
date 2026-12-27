@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227zk';
-import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zk';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227zl';
+import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zl';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
@@ -218,8 +218,11 @@ export function skinLook(L){const r={};for(const k in L){const v=L[k];r[k]=v;if(
 // criaturas do Blender: guardam ossos e malha prontos; a arma em cena continua montada pelo jogo
 const BICHO=new Map();
 function bicho(L,D){const B=bonesOf(D.b),o={main:D.main,glow:D.glow,B,kind:D.kind,h:D.h,bl:1};if(L.R||L.L){const b=new Build(B),X={trim:'#d9b04a',...L};if(L.R)W[L.R](b,'wR',X);if(L.L)W[L.L](b,'wL',X);const w=b.merge();o.extra=w.main;if(w.glow)o.glow2=w.glow}return o}
-export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zk`)).default));cache.delete(id)}
+export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zl`)).default));cache.delete(id)}
 export const temBicho=id=>BICHO.has(id);
+// peças de cenário do Blender (sem ossos): corpo em tom de desenho, partes acesas e contorno
+const CENA=new Map();export async function loadCena(id){if(!CENA.has(id))CENA.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zl`)).default))}
+export function cena(id){const D=CENA.get(id),g=new THREE.Group();if(!D)return g;const m=new THREE.Mesh(D.main,toon({}));m.castShadow=m.receiveShadow=true;m.userData.keep=1;g.add(m,new THREE.Mesh(D.main,lineMat));if(D.glow)g.add(new THREE.Mesh(D.glow,glowMat));return g}
 const cache=new Map();
 const R={human,beast,blob,float:floater};
 export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k)){const L=skin?skinLook(def.look):def.look;const m=MESH.has(def.id)?meshHuman(L,MESH.get(def.id)):BICHO.has(def.id)?bicho(L,BICHO.get(def.id)):R[L.rig||'human'](L);m.L=L;cache.set(k,m)}return cache.get(k)}
@@ -227,10 +230,10 @@ export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k
 const MESH=new Map();
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 export const hasMesh=id=>MESH.has(id);
-export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zk`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zk`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
+export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zl`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zl`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
 // objetos de cenário do Meshy
 export const PROPS=new Map();
-export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zk`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zk`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
+export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zl`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zl`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
 export function prop(id,x,y,z,h,ry=0){const p=PROPS.get(id);if(!p)return null;const m=new THREE.Mesh(p.g,toon({map:p.t,vertexColors:false,rim:.2}));m.material.side=THREE.DoubleSide;m.position.set(x,y,z);m.scale.setScalar(h);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.userData.keep=1;return m}
 const MH={n:1.95,big:2.15,small:1.6};
 function meshHuman(L,{D,tex}){const H=MH[L.b||'n'],b0=D.bones,p=k=>new V(...b0[k]).multiplyScalar(H),J=Object.fromEntries(Object.keys(b0).map(k=>[k,p(k)])),dn=new V(0,-1,0),al={},len={};
