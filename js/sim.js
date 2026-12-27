@@ -1,8 +1,8 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227w';
+import {ELEMS} from './heroes.js?v=20261227x';
 // formação espalhada em diagonal (frente 0-1, trás 2-4): aliados à esquerda da tela,
 // inimigos espelhados à direita; x = profundidade, z = eixo entre as equipes
-const SLOT=[[-2.0,2.1],[1.4,2.6],[-2.9,4.6],[-.2,5.2],[2.6,4.9]];
+const SLOT=[[-2.6,2.7],[2.0,3.1],[-4.2,6.0],[-.2,6.6],[3.4,6.1]];
 let UID=0;
 export class Sim{
  constructor({allies,waves,seed=1,limit=100,auto=false}){
@@ -16,7 +16,7 @@ export class Sim{
  rnd(){this.r=(this.r*1103515245+12345)&0x7fffffff;return this.r/0x7fffffff}
  mk(s,side,slot,pos){
   const [sx,sz]=SLOT[slot%5],u={id:++UID,side,slot,spec:s,def:s.def,el:s.def.e,cls:s.def.c,boss:s.boss||0,mech:s.mech||s.def.mech,s:{...s.stats},pas:s.pas||[],ultK:s.ultK||1,basK:s.basK||1,
-   tc:s.def.tec?s.def.tec.cd*.55+slot*.5:0,tecK:s.tecK||1,x:pos?pos[0]:sx,z:pos?pos[1]:side?-sz-.4:sz,hx:sx,hz:side?-sz-.4:sz,face:side?0:Math.PI,en:0,st:{},sh:0,cd:.3+this.rnd()*.5,act:null,dead:false,regen:0,dealt:0,taken:0,healed:0,rad:s.boss>=1?1.1:s.boss?.8:.45,chT:10,ch:null};
+   tc:s.def.tec?s.def.tec.cd*.55+slot*.5:0,tecK:s.tecK||1,x:pos?pos[0]:sx,z:pos?pos[1]:side?-sz:sz,hx:sx,hz:side?-sz:sz,face:side?0:Math.PI,en:0,st:{},sh:0,cd:.3+this.rnd()*.5,act:null,dead:false,regen:0,dealt:0,taken:0,healed:0,rad:s.boss>=1?1.1:s.boss?.8:.45,chT:10,ch:null};
   for(const p of u.pas){if(p.p=='stat')u.s[p.s]=p.s=='crit'?u.s.crit+p.v:u.s[p.s]*(1+p.v);if(p.p=='regen')u.regen+=p.v;if(p.p=='startEn')u.en=p.v}
   u.max=u.hp=u.s.hp;for(const p of u.pas)if(p.p=='startSh')u.sh+=u.max*p.v;return u}
  pv(u,k){let v=0;for(const p of u.pas)if(p.p==k)v+=p.v;return v}
@@ -25,7 +25,7 @@ export class Sim{
   // tanques e guerreiros na frente
   const fr=x=>['tanque','guerreiro','assassino'].includes(x.def.c)?0:1;
   const s=[...w].sort((a,b)=>(b.boss||0)-(a.boss||0)||fr(a)-fr(b));let i=0;
-  for(const e of s){const u=e.boss?this.mk(e,1,3,[0,-3.6]):this.mk(e,1,i++);u.hx=u.x;u.hz=u.z;u.z-=5.5;this.units.push(u);this.emit('spawn',{u})}
+  for(const e of s){const u=e.boss?this.mk(e,1,3,[0,-4.4]):this.mk(e,1,i++);u.hx=u.x;u.hz=u.z;u.z-=5.5;this.units.push(u);this.emit('spawn',{u})}
   this.emit('wave',{i:this.wi,n:this.waves.length})}
  emit(t,o){this.ev.push({t,...o})}
  later(d,f){this.lat.push({at:this.t+d,f})}
@@ -100,10 +100,10 @@ export class Sim{
    if(u.def.tec&&(u.tc-=dt)<=0&&!u.st.silence){const F=this.foes(u),help=['ally','allies','me'].includes(u.def.tec.fxs[0].a);u.tg=this.target(u);const dd=u.tg?Math.hypot(u.tg.x-u.x,u.tg.z-u.z):99,rg=u.def.tec.fxs[0].a=='around'?u.def.tec.fxs[0].r:Math.max(u.s.rng+1,4);if(F.length&&(help?this.mates(u).some(x=>x.hp/x.max<.9):dd<rg+u.tg.rad)){u.tc=u.def.tec.cd;if(u.tg&&!help)u.face=Math.atan2(u.tg.x-u.x,u.tg.z-u.z);u.act={k:'tec',t:0,d:.85,h:.42};this.emit('tec',{u});continue}else u.tc=.4}
    u.tgT=(this.t*2|0)%4==0;const t=u.tg=this.target(u);u.cd-=dt;if(!t)continue;
    const dx=t.x-u.x,dz=t.z-u.z,d=Math.hypot(dx,dz);u.face=Math.atan2(dx,dz);
-   if(d>u.s.rng+t.rad+u.rad*.5){const v=(u.cls=='assassino'?4.4:2.7)*(u.st.slow?.6:1)*dt;u.x+=dx/d*v;u.z+=dz/d*v;u.mov=true}
+   const reach=Math.max((u.s.rng>3?u.s.rng:.8)+t.rad+u.rad*.5,(u.rad+t.rad)*1.55);if(d>reach){const v=(u.cls=='assassino'?4.4:2.7)*(u.st.slow?.6:1)*dt;u.x+=dx/d*v;u.z+=dz/d*v;u.mov=true}
    else if(u.cd<=0){const iv=1.35/this.stat(u,'spd'),D=Math.min(.75,iv*.85);u.cd=iv;u.act={k:'atk',t:0,d:D,h:D*.45};this.emit('atk',{u,d:D})}}
-  const L=this.units;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.dead||b.dead)continue;const dx=b.x-a.x||.01,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,m=(a.rad+b.rad)*1.05;if(d<m){const p=(m-d)*.5,wa=a.boss?0:1,wb=b.boss?0:1;a.x-=dx/d*p*wa;a.z-=dz/d*p*wa;b.x+=dx/d*p*wb;b.z+=dz/d*p*wb}}
-  for(const u of L){u.x=Math.max(-3.3,Math.min(3.3,u.x));u.z=Math.max(-6,Math.min(6,u.z))}
+  const L=this.units;for(let it=0;it<3;it++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.dead||b.dead)continue;const dx=b.x-a.x||.01,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,m=(a.rad+b.rad)*((a.boss||b.boss)?1.2:1.5);if(d<m){const p=(m-d)*.5,wa=a.boss>=1?0:1,wb=b.boss>=1?0:1,tw=wa+wb||1;a.x-=dx/d*p*2*wa/tw;a.z-=dz/d*p*2*wa/tw;b.x+=dx/d*p*2*wb/tw;b.z+=dz/d*p*2*wb/tw}}
+  for(const u of L){u.x=Math.max(-5,Math.min(5,u.x));u.z=Math.max(-7.4,Math.min(7.4,u.z))}
   const A=L.some(u=>u.side==0&&!u.dead),B=L.some(u=>u.side==1&&!u.dead);
   if(!A)this.end(false);else if(!B){if(this.wi+1<this.waves.length){this.state='walk';this.phase=1;this.wT=1.5;this.lat=[];for(const u of L)if(!u.dead){u.act=null;u.st={};u.tg=null;this.cure(u,u,u.max*.12,1)}this.emit('clear',{})}else this.end(true)}
   else if(this.t>this.limit+3)this.end(false,true)}

@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227w';
-import {HM} from './moves.js?v=20261227w';
-import {FX,castFX,TEX} from './fx.js?v=20261227w';
-import {Build,box,cyl,sph} from './models.js?v=20261227w';
-import {finish} from './world.js?v=20261227w';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227w';
-import {E,ptH,show} from './engine.js?v=20261227w';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227w';
-import {S} from './progress.js?v=20261227w';
-import {sfx} from './audio.js?v=20261227w';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227x';
+import {HM} from './moves.js?v=20261227x';
+import {FX,castFX,TEX} from './fx.js?v=20261227x';
+import {Build,box,cyl,sph} from './models.js?v=20261227x';
+import {finish} from './world.js?v=20261227x';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227x';
+import {E,ptH,show} from './engine.js?v=20261227x';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227x';
+import {S} from './progress.js?v=20261227x';
+import {sfx} from './audio.js?v=20261227x';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -99,7 +99,7 @@ export class FonteView{
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227w',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227x',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;
@@ -195,13 +195,14 @@ export class BattleView{
   // véu escuro: apaga o cenário enquanto alguém conjura
   this.dark=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{a:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float a;varying vec2 v;void main(){gl_FragColor=vec4(.02,.015,.07,a*(.8+.2*dot(v,v)));}'}));this.dark.frustumCulled=false;this.dark.renderOrder=3;this.dark.visible=false;this.scene.add(this.dark);
   this.ret=new THREE.Mesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:TEX.rune,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));this.ret.renderOrder=6;this.ret.visible=false;this.scene.add(this.ret);
-  this.fx.ambient(w.T.pcol,[9,5,20],world==2?3:1.4);this.m=new Map();this.acc=0;this.shake=0;this.slow=0;this.zoom=0;this.fc=new V();this.look=new V(.2,.45,0);this.spd=1;this.paused=false;this.intro=1.1;this.bz=0;for(const u of sim.units)if(!u.side)this.add(u)}
+  this.fx.ambient(w.T.pcol,[9,5,20],world==2?3:1.4);this.m=new Map();this.acc=0;this.shake=0;this.slow=0;this.zoom=0;this.fc=new V();this.look=new V(.6,.35,0);this.spd=1;this.paused=false;this.intro=1.1;this.bz=0;for(const u of sim.units)if(!u.side)this.add(u)}
  resize(w,h){this.camera.aspect=w/h;const f=Math.tan(15*Math.PI/180);
-  // câmera mais longe: campo inteiro (z -5,7..5,2) com respiro; distância pela proporção
-  this.dist=Math.max(20.5,Math.min(27,12.2/(f*(w/h))));this.camera.updateProjectionMatrix()}
+  // enquadramento tipo referência: campo largo (z -6,6..6,6) ocupando ~73% da
+  // largura em 844x390, personagens pequenos (~52px); distância pela proporção
+  this.dist=Math.max(17.5,Math.min(24,10.55/(f*(w/h))));this.camera.updateProjectionMatrix()}
  leave(){this.dead=true;this.m.forEach(o=>o.c.dispose());free(this.scene);this.hud.clear()}
- add(u){const c=new Char(u.def,{skin:u.spec.skin});const g=c.root;if(u.boss&&u.boss<1)g.scale.multiplyScalar(1.5),c.height*=1.5;else if(u.spec.elite)g.scale.multiplyScalar(1.22),c.height*=1.22;const s=1.12;g.scale.multiplyScalar(s);c.height*=s;g.position.set(u.x,0,u.z);g.rotation.y=u.face;this.scene.add(g);const col=ELEMS[u.el].c;
-  const b=new THREE.Mesh(new THREE.RingGeometry(u.rad*.95,u.rad*1.15,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:u.side?'#ff5a4a':'#5ae0c8',transparent:true,opacity:.55,depthWrite:false}));b.position.set(u.x,.07,u.z);this.scene.add(b);const o={u,c,b,col};this.m.set(u.id,o);this.hud.add(o);return o}
+ add(u){const c=new Char(u.def,{skin:u.spec.skin});const g=c.root;if(u.boss&&u.boss<1)g.scale.multiplyScalar(1.5),c.height*=1.5;else if(u.spec.elite)g.scale.multiplyScalar(1.22),c.height*=1.22;const s=.74;g.scale.multiplyScalar(s);c.height*=s;g.position.set(u.x,0,u.z);g.rotation.y=u.face;this.scene.add(g);const col=ELEMS[u.el].c;
+  const b=new THREE.Mesh(new THREE.RingGeometry(u.rad*.8,u.rad*1.0,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:u.side?'#ff5a4a':'#5ae0c8',transparent:true,opacity:.55,depthWrite:false}));b.position.set(u.x,.07,u.z);this.scene.add(b);const o={u,c,b,col};this.m.set(u.id,o);this.hud.add(o);return o}
  P(u,k=.6){const o=this.m.get(u.id);return new V(o.c.root.position.x,o.c.height*k,o.c.root.position.z)}
  ev(e){const f=this.fx,o=e.u&&(this.m.get(e.u.id)||(e.t=='spawn'?this.add(e.u):null)),c=o?.col;if(e.u&&!o)return;
   switch(e.t){
@@ -228,10 +229,10 @@ export class BattleView{
   case'clear':this.wiped=0;this.collect();this.hud.clearWave();break;
   case'end':if(e.win)this.collect();for(const q of this.m.values())if(!q.u.dead)q.c.play('win');this.endT=e.win?2:1.4;sfx(e.win?'win':'lose');break}}
  chest(){const g=new THREE.Group(),b=new Build(),l=new Build();b.add(0,box(.74,.4,.5,.05),'#9a5426',[0,.2,0]);for(const x of[-.3,.3])b.add(0,box(.09,.43,.54,.02),'#f2b83e',[x,.21,0]);b.add(0,box(.76,.07,.52,.02),'#f2b83e',[0,.38,0]);l.add(0,cyl(.25,.25,.72,14),'#b5662e',[0,0,.25],[0,0,Math.PI/2],[1,1,1]);for(const x of[-.3,.3])l.add(0,cyl(.27,.27,.09,14),'#f2b83e',[x,0,.25],[0,0,Math.PI/2]);l.add(0,box(.16,.2,.07,.02),'#ffe08a',[0,0,.52]);finish(g,b);const h=new THREE.Group();h.position.set(0,.4,-.25);finish(h,l);g.add(h);g.lid=h;return g}
- drop(e){const u=e.u,x=u.x,z=u.z,f=this.fx;this.hud.gold(e.g);f.burst(x,.7,z,['#ffd35a','#fff0a8'],e.c?16:9,3,{up:3,g:9,s:.2});sfx('coin');for(let i=0;i<e.c;i++){const g=this.chest(),a=Math.random()*6.28,q=e.c>1?.9:.25;g.position.set(x,0,z);g.rotation.y=Math.PI/2-.5+Math.random()*.8;this.scene.add(g);this.loot.push({g,t:-i*.12,x:Math.max(-2.6,Math.min(2.6,x+Math.cos(a)*q)),z:z+Math.sin(a)*q})}}
+ drop(e){const u=e.u,x=u.x,z=u.z,f=this.fx;this.hud.gold(e.g);f.burst(x,.7,z,['#ffd35a','#fff0a8'],e.c?16:9,3,{up:3,g:9,s:.2});sfx('coin');for(let i=0;i<e.c;i++){const g=this.chest(),a=Math.random()*6.28,q=e.c>1?.9:.25;g.position.set(x,0,z);g.rotation.y=Math.PI/2-.5+Math.random()*.8;this.scene.add(g);this.loot.push({g,t:-i*.12,x:Math.max(-4.6,Math.min(4.6,x+Math.cos(a)*q)),z:z+Math.sin(a)*q})}}
  collect(){this.loot.forEach((l,i)=>l.go??=.25+i*.12)}
  aimStart(id){const o=this.m.get(id);if(!o||!this.sim.ready(o.u)||this.sim.state!='fight'||this.cine.length)return false;const q=o.u.def.ult.fxs,z=q.find(z=>z.a=='aoe')||q.find(z=>z.a=='one'),ar=q.find(z=>z.a=='around'&&z.r<8);this.aim={o,free:!!z,r:z?.a=='aoe'?z.r:z?1.1:ar?ar.r:4.6,x:0,z:0};if(z){const t=this.sim.target(o.u);this.aim.x=t?.x||0;this.aim.z=t?.z||-3}else if(ar){this.aim.x=o.u.x;this.aim.z=o.u.z}else{const al=q.every(z=>['allies','ally','me'].includes(z.a)),L=al?this.sim.mates(o.u):this.sim.foes(o.u);this.aim.x=L.reduce((a,u)=>a+u.x,0)/Math.max(1,L.length);this.aim.z=L.reduce((a,u)=>a+u.z,0)/Math.max(1,L.length)}this.ret.material.color.set(o.col);return true}
- aimMove(px,py){const a=this.aim;if(!a||!a.free)return;tmp.set(px/E.w*2-1,-(py/E.h)*2+1,.5).unproject(this.camera).sub(this.camera.position);const k=-this.camera.position.y/tmp.y;if(k<0)return;a.x=Math.max(-3.4,Math.min(3.4,this.camera.position.x+tmp.x*k));a.z=Math.max(-6.2,Math.min(6.2,this.camera.position.z+tmp.z*k))}
+ aimMove(px,py){const a=this.aim;if(!a||!a.free)return;tmp.set(px/E.w*2-1,-(py/E.h)*2+1,.5).unproject(this.camera).sub(this.camera.position);const k=-this.camera.position.y/tmp.y;if(k<0)return;a.x=Math.max(-5,Math.min(5,this.camera.position.x+tmp.x*k));a.z=Math.max(-7.4,Math.min(7.4,this.camera.position.z+tmp.z*k))}
  aimEnd(ok){const a=this.aim;this.aim=null;if(a&&ok)this.sim.order(a.o.u.id,a.free?{x:a.x,z:a.z}:null)}
  update(dt){const S0=this.sim;this.w.tick(E.time);if(this.paused){return}
   let k=1;if(this.slow>0){this.slow-=dt;k=.22}if(this.hs>0){this.hs-=dt;k=.05}if(this.hold>0)this.hold-=dt;
@@ -252,9 +253,9 @@ export class BattleView{
   this.fx.update(C0?dt*this.spd:frozen?dt*.35:g||.0001,ptH());
   // câmera isométrica com foco nas habilidades
   this.zoom=Math.max(0,this.zoom-dt*1.5);const z=this.zoom>.4?1:this.zoom/.4,ee=z*z*(3-2*z);this.shake=Math.max(0,this.shake-dt*.55);this.bz+=((S0.units.some(u=>u.boss>=1&&!u.dead)?1:0)-this.bz)*dt*2;const it=Math.max(0,this.intro)/1.1;
-  // ângulo baixo (altura .33 da distância ≈21°, antes .5 ≈30°) e longe; ult aproxima
-  // forte (D×.66) e mira no conjurador a partir do novo enquadramento
-  const D=this.dist*(1-.34*ee+it*.16+this.bz*.04),l=tmp.set(.2,.45,-this.bz*.5).lerp(this.fc,ee*.68),s=this.shake;this.look.lerp(l,Math.min(1,dt*7));
-  const yaw=1.38-it*.35,hf=.33+.1*ee;this.camera.position.set(this.look.x+Math.sin(yaw)*D*.86+(Math.random()-.5)*s*2,this.look.y+D*hf+(Math.random()-.5)*s*2,this.look.z+Math.cos(yaw)*D*.86);this.camera.lookAt(this.look);this.camera.updateMatrixWorld();this.hud.frame(this,dt);
+  // ângulo baixo (altura .33 da distância ≈21°) quase de lado (yaw 1,45: equipes
+  // esquerda/direita simétricas); ult aproxima forte (D×.60) mirando o conjurador
+  const D=this.dist*(1-.40*ee+it*.16+this.bz*.04),l=tmp.set(.6,.35,-this.bz*.5).lerp(this.fc,ee*.68),s=this.shake;this.look.lerp(l,Math.min(1,dt*7));
+  const yaw=1.45-it*.3,hf=.33+.08*ee;this.camera.position.set(this.look.x+Math.sin(yaw)*D*.86+(Math.random()-.5)*s*2,this.look.y+D*hf+(Math.random()-.5)*s*2,this.look.z+Math.cos(yaw)*D*.86);this.camera.lookAt(this.look);this.camera.updateMatrixWorld();this.hud.frame(this,dt);
   if(this.endT>0){this.endT-=dt;if(this.endT<=0)this.onEnd?.(S0)}}
 }
