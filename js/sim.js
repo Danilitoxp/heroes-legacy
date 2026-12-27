@@ -1,8 +1,8 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227x';
+import {ELEMS} from './heroes.js?v=20261227y';
 // formação espalhada em diagonal (frente 0-1, trás 2-4): aliados à esquerda da tela,
 // inimigos espelhados à direita; x = profundidade, z = eixo entre as equipes
-const SLOT=[[-2.6,2.7],[2.0,3.1],[-4.2,6.0],[-.2,6.6],[3.4,6.1]];
+const SLOT=[[-1.5,2.3],[1.5,2.5],[-2.9,4.7],[0,5.2],[2.9,4.8]];
 let UID=0;
 export class Sim{
  constructor({allies,waves,seed=1,limit=100,auto=false}){
@@ -25,7 +25,7 @@ export class Sim{
   // tanques e guerreiros na frente
   const fr=x=>['tanque','guerreiro','assassino'].includes(x.def.c)?0:1;
   const s=[...w].sort((a,b)=>(b.boss||0)-(a.boss||0)||fr(a)-fr(b));let i=0;
-  for(const e of s){const u=e.boss?this.mk(e,1,3,[0,-4.4]):this.mk(e,1,i++);u.hx=u.x;u.hz=u.z;u.z-=5.5;this.units.push(u);this.emit('spawn',{u})}
+  for(const e of s){const u=e.boss?this.mk(e,1,3,[0,-3.9]):this.mk(e,1,i++);u.hx=u.x;u.hz=u.z;u.z-=5.5;this.units.push(u);this.emit('spawn',{u})}
   this.emit('wave',{i:this.wi,n:this.waves.length})}
  emit(t,o){this.ev.push({t,...o})}
  later(d,f){this.lat.push({at:this.t+d,f})}
@@ -103,7 +103,7 @@ export class Sim{
    const reach=Math.max((u.s.rng>3?u.s.rng:.8)+t.rad+u.rad*.5,(u.rad+t.rad)*1.55);if(d>reach){const v=(u.cls=='assassino'?4.4:2.7)*(u.st.slow?.6:1)*dt;u.x+=dx/d*v;u.z+=dz/d*v;u.mov=true}
    else if(u.cd<=0){const iv=1.35/this.stat(u,'spd'),D=Math.min(.75,iv*.85);u.cd=iv;u.act={k:'atk',t:0,d:D,h:D*.45};this.emit('atk',{u,d:D})}}
   const L=this.units;for(let it=0;it<3;it++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.dead||b.dead)continue;const dx=b.x-a.x||.01,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,m=(a.rad+b.rad)*((a.boss||b.boss)?1.2:1.5);if(d<m){const p=(m-d)*.5,wa=a.boss>=1?0:1,wb=b.boss>=1?0:1,tw=wa+wb||1;a.x-=dx/d*p*2*wa/tw;a.z-=dz/d*p*2*wa/tw;b.x+=dx/d*p*2*wb/tw;b.z+=dz/d*p*2*wb/tw}}
-  for(const u of L){u.x=Math.max(-5,Math.min(5,u.x));u.z=Math.max(-7.4,Math.min(7.4,u.z))}
+  for(const u of L){u.x=Math.max(-3.9,Math.min(3.9,u.x));u.z=Math.max(-6.4,Math.min(6.4,u.z))}
   const A=L.some(u=>u.side==0&&!u.dead),B=L.some(u=>u.side==1&&!u.dead);
   if(!A)this.end(false);else if(!B){if(this.wi+1<this.waves.length){this.state='walk';this.phase=1;this.wT=1.5;this.lat=[];for(const u of L)if(!u.dead){u.act=null;u.st={};u.tg=null;this.cure(u,u,u.max*.12,1)}this.emit('clear',{})}else this.end(true)}
   else if(this.t>this.limit+3)this.end(false,true)}

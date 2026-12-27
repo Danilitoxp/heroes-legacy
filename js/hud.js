@@ -1,5 +1,5 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic,pic} from './icons.js?v=20261227x';import {RARC,ELEMS} from './heroes.js?v=20261227x';import {thumb,want,THREE,E} from './engine.js?v=20261227x';
+import {ic,pic} from './icons.js?v=20261227y';import {RARC,ELEMS} from './heroes.js?v=20261227y';import {thumb,want,THREE,E} from './engine.js?v=20261227y';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
 // (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.
@@ -8,11 +8,11 @@ export const img=(id,big=0)=>(want(id,big),`<img data-th="${id}${big?'!':''}" al
 export class Hud{
  constructor(el){this.el=el;this.b=[];this.n=[]}
  clear(){this.el.innerHTML='';this.b=[];this.n=[];this.boss=null;this.pc=new Map()}
- start(sim,o){this.clear();this.sim=sim;this.o=o;this.el.innerHTML=`<div class="lay"></div><div class="bt"><button class="rb" data-a="pause" aria-label="Pausar">${ic('pause')}</button><div class="md"><span>${o.title}</span><br><small class="ti"></small></div><button class="rb au" data-a="auto">Auto</button><button class="rb" data-a="speed">1x</button></div><div class="cards"></div><div class="loot"><span>${pic('gold')}<b class="lg">0</b></span><span>${pic('chest')}<b class="lc">0</b></span></div>`;this.G=this.C=0;
-  this.lay=this.el.querySelector('.lay');this.ti=this.el.querySelector('.ti');this.cards=this.el.querySelector('.cards');this.w=[0,1];
+ start(sim,o){this.clear();this.sim=sim;this.o=o;this._t=this._w=0;this.el.innerHTML=`<div class="lay"></div><button class="rb pz" data-a="pause" aria-label="Pausar">${ic('pause')}</button><div class="placar" aria-label="${o.title}"><span>Tempo<b class="ti"></b></span><span>Onda<b class="on"></b></span></div><div class="cmd"><button class="au" data-a="auto" aria-label="Automático">${ic('guerreiro')}<b>Auto</b></button><button data-a="speed" aria-label="Velocidade">${ic('v2')}<b>x1</b></button></div><div class="cards"></div><div class="loot"><span>${pic('gold')}<b class="lg">0</b></span><span>${pic('chest')}<b class="lc">0</b></span></div>`;this.G=this.C=0;
+  this.lay=this.el.querySelector('.lay');this.ti=this.el.querySelector('.ti');this.on=this.el.querySelector('.on');this.cards=this.el.querySelector('.cards');this.w=[0,1];
   for(const u of sim.units.filter(u=>!u.side)){const c=$(`<button class="pc" style="--c:${RARC[u.def.r]}" data-a="cast:${u.id}" aria-label="${u.def.n}: ${u.def.ult.n}"><span class="im">${img(u.def.id)}</span><span class="e">${ic(u.el)}</span><span class="h"><b></b></span><span class="m"><b></b></span></button>`);this.cards.append(c);this.pc.set(u.id,{c,u,h:c.querySelector('.h b'),m:c.querySelector('.m b')})}
   this.modes(o.auto,o.spd)}
- modes(a,s){this.el.querySelector('.au')?.classList.toggle('on',!!a);const q=this.el.querySelector('[data-a=speed]');if(q){q.textContent=s+'x';q.classList.toggle('on',s>1)}}
+ modes(a,s){this.el.querySelector('.au')?.classList.toggle('on',!!a);const q=this.el.querySelector('[data-a=speed]');if(q){q.lastElementChild.textContent='x'+s;q.classList.toggle('on',s>1)}}
  add(o){const u=o.u;if(u.boss){this.bossUI(o);return}const e=$(`<div class="bar ${u.side?'en':''} ${u.spec.elite?'el':''}"><i><b></b><s></s></i>${u.side?'':'<u><b></b></u>'}</div>`);this.lay.append(e);o.el=e;o.hb=e.querySelector('i b');o.sb=e.querySelector('s');o.eb=e.querySelector('u b');this.b.push(o)}
  bossUI(o){this.boss?.el.remove();const e=$(`<div class="boss"><span>${o.u.def.n}</span><i><b></b></i><div class="bk2" hidden><span></span><i><b></b></i></div></div>`);this.el.append(e);this.boss={o,el:e,h:e.querySelector('i b'),k:e.querySelector('.bk2'),kt:e.querySelector('.bk2 span'),kb:e.querySelector('.bk2 b')}}
  die(o){o.el?.remove();if(this.boss?.o==o){this.boss.el.remove();this.boss=null}}
@@ -29,9 +29,9 @@ export class Hud{
  charge(u){this.ch=u}
  broke(){this.ch=null;this.flashT('Quebrado!')}
  tip(t,d=5000){this.el.querySelector('.tip')?.remove();const e=$(`<div class="tip">${t}</div>`);this.el.append(e);setTimeout(()=>e.remove(),d)}
- frame(V,dt){const cam=V.camera,W=E.w,H=E.h;for(const o of this.b){const u=o.u;if(u.dead)continue;const r=o.c.root.position;v.set(r.x,o.c.height+.22,r.z).project(cam);o.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;const k=u.hp/u.max;if(k!=o._h){o._h=k;o.hb.style.transform=`scaleX(${k})`}const s=Math.min(1,u.sh/u.max);if(s!=o._s){o._s=s;o.sb.style.transform=`scaleX(${s})`}if(o.eb&&u.en!=o._e){o._e=u.en;o.eb.style.transform=`scaleX(${u.en/100})`}}
+ frame(V,dt){const cam=V.camera,W=E.w,H=E.h;for(const o of this.b){const u=o.u;if(u.dead)continue;const r=o.c.root.position;v.set(r.x,o.c.height+.22,r.z).project(cam);o.el.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`;const k=u.hp/u.max;if(k!=o._h){o._h=k;o.hb.style.transform=`scaleX(${k})`;o.el.classList.toggle('cheia',k>.995)}const s=Math.min(1,u.sh/u.max);if(s!=o._s){o._s=s;o.sb.style.transform=`scaleX(${s})`}if(o.eb&&u.en!=o._e){o._e=u.en;o.eb.style.transform=`scaleX(${u.en/100})`}}
   for(let i=0;i<this.n.length;i++){const n=this.n[i];n.t-=dt;if(n.t<=0){n.e.remove();this.n.splice(i--,1);continue}v.copy(n.p).project(cam);n.e.style.transform=`translate(${(v.x*.5+.5)*W}px,${(-v.y*.5+.5)*H}px)`}
   for(const p of this.pc.values()){const u=p.u,k=u.hp/u.max;if(k!=p.k){p.k=k;p.h.style.transform=`scaleX(${k})`}if(u.en!=p.e){p.e=u.en;p.m.style.transform=`scaleX(${u.en/100})`}const rd=this.sim.ready(u)&&this.sim.state=='fight';if(rd!=p.rd){p.rd=rd;p.c.classList.toggle('rd',rd);if(rd)V.onReady?.()}if(u.dead!=p.d){p.d=u.dead;p.c.classList.toggle('dd',u.dead)}}
   const B=this.boss;if(B){const u=B.o.u;B.h.style.transform=`scaleX(${Math.max(0,u.hp/u.max)})`;const c=u.ch;if(!!c!=B.on){B.on=!!c;B.k.hidden=!c;if(c)B.kt.textContent={summon:'Vai invocar reforços. Quebre!',shell:'Vai endurecer a carapaça. Quebre!',freeze:'Vai congelar a equipe. Quebre!',meteor:'Vai lançar meteoros. Quebre!',void:'Vai roubar sua energia. Quebre!'}[u.mech]||'Ataque carregado. Quebre!'}if(c)B.kb.style.transform=`scaleX(${Math.max(0,c.brk/c.max)})`}
-  const t=Math.max(0,Math.ceil(this.sim.limit-this.sim.t)),q=`Onda ${this.w[0]+1}/${this.w[1]} · ${t}s`;if(q!=this._t)this.ti.textContent=this._t=q}
+  const t=Math.max(0,Math.ceil(this.sim.limit-this.sim.t)),q=`${t/60|0}:${String(t%60).padStart(2,'0')}`,w=`${this.w[0]+1}/${this.w[1]}`;if(q!=this._t)this.ti.textContent=this._t=q;if(w!=this._w)this.on.textContent=this._w=w}
 }

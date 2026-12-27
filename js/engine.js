@@ -1,7 +1,7 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227x';
-import {defOf} from './heroes.js?v=20261227x';
+import {Char} from './models.js?v=20261227y';
+import {ENEMIES,defOf} from './heroes.js?v=20261227y';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
 export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
@@ -42,6 +42,8 @@ function thumbRender(k,big,id,def){
  else if(kd=='float'){y=H*.61;V=H*.68}
  else if(c.M.mesh){y=(hb??H*.58)+H*.10;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.70:.60)}
  else{y=(hb??H*.72)-H*.08;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.80:.72)}
+ // inimigos em foto grande (apresentação de chefe): corpo inteiro
+ if(big&&ENEMIES[id]){y=H*(kd=='beast'?.78:.54);V=H*(kd=='beast'?2.2:1.4)}
  const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;
  // captura com validacao: quadro vazio ou preto opaco (camera dentro do modelo) tenta de
  // novo mais longe; nunca entrega dataURL preto p/ o cartao
