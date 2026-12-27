@@ -1,0 +1,110 @@
+// PROGRESSÃO, ECONOMIA, INVENTÁRIO, INVOCAÇÃO e SALVAMENTO
+import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js';
+import {stage,STAGES,foeMul,enemyLv} from './campaign.js';
+export const VER=1,KEY='heroes-legacy-v1';
+export let S=null;
+export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+export const newSave=()=>({v:VER,rev:0,name:'Guardião',lv:1,xp:0,gold:3000,gems:1600,tickets:10,ess:10,tomes:20,ref:10,en:60,enT:Date.now(),
+ heroes:{kaena:nh(),pipa:nh(),grumo:nh(),lia:nh()},shards:{},gear:[],gid:1,team:['grumo','kaena','pipa','lia',null],prog:0,stars:{},seen:{},pity5:0,pity4:0,hist:[],pulls:0,
+ tower:0,arena:{pts:1000,day:'',n:0},day:'',daily:{},dclaim:{},ach:{},st:{wins:0,pulls:0,ups:0,enh:0,arena:0,bosses:0,energy:0,evo:0},
+ login:{day:'',n:0},shop:{day:'',b:{}},dun:{},titan:{},exp:[null,null,null],mail:[{id:'boas',t:'Bem-vindo ao Farol',m:'A chama escolheu você como novo Guardião do Legado. Leve isto para a viagem.',r:{gems:500,tickets:10}}],skin:{},set:{snd:1,mus:1,hq:1},auto:0,spd:1});
+const nh=()=>({lv:1,star:0,b:1,u:1,eq:[0,0,0,0]});
+// ---- salvamento: aparelho + conta (quando disponível)
+let cloud=null,cloudOk=false,tm=0;
+export function save(){S.rev++;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+ if(cloudOk&&!tm)tm=setTimeout(async()=>{tm=0;try{await cloud.set({s:JSON.stringify(S),rev:S.rev})}catch{}},4000)}
+export function flush(){if(cloudOk&&tm){clearTimeout(tm);tm=0;cloud.set({s:JSON.stringify(S),rev:S.rev}).catch(()=>{})}}
+export function fix(o){const n=newSave();for(const k in n)if(o[k]===undefined)o[k]=n[k];for(const k of['st','set','arena'])o[k]={...n[k],...o[k]};return o}
+export function setS(o){S=o;return S}
+export async function connect(){ // devolve o save da conta se for mais avançado
+ try{const c=window.claude;if(!c?.use)return null;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return null;
+  const id=await user.id();if(!id)return null;const ref=db.doc('data/users/'+id+'/save');const sn=await ref.get();if(!sn.exists&&sn.metadata?.fromCache)return null;
+  cloud=ref;cloudOk=true;if(sn.exists){const d=sn.data();const o=JSON.parse(d.s);return o}}catch{}return null}
+export function loadLocal(){try{const j=localStorage.getItem(KEY);return j?fix(JSON.parse(j)):null}catch{return null}}
+// ---- atributos
+const RM=[0,.86,.94,1.03,1.14,1.27];
+const G=l=>1+.09*(l-1);
+export const SLOTS=['Arma','Armadura','Escudo','Amuleto'],SSTAT=['atk','hp','def','crit'];
+const GP=[0,.07,.11,.16,.22,.3];
+export function gearVal(g){if(g.s==3)return(.02+.02*g.r)*(1+.06*g.e);const b=[115,1050,45][g.s];return b*GP[g.r]*G(g.p)*(1+.09*g.e)}
+export const starOf=id=>HERO[id].r+S.heroes[id].star;
+export const maxLv=()=>Math.min(100,6+S.lv*2);
+export function calc(def,lv,star,m={}){const c=CLASSES[def.c],k=(RM[def.r]||1)*(1+.18*star)*G(lv);return{hp:c.hp*k,atk:c.atk*k,def:c.def*k,spd:c.spd,rng:c.rng,crit:c.crit}}
+export function heroStats(id){const h=S.heroes[id],s=calc(HERO[id],h.lv,h.star);h.eq.forEach((gi)=>{const g=gi&&S.gear.find(x=>x.id==gi);if(!g)return;s[SSTAT[g.s]]+=gearVal(g);if(g.sub)s[g.sub[0]]*=1+g.sub[1]});return s}
+export const pasOf=id=>{const h=S.heroes[id];return HERO[id].pas.filter((p,i)=>i==0?h.lv>=10:h.star>=2||h.lv>=30)};
+export const powOf=s=>Math.round(s.atk*3.2+s.hp*.32+s.def*3.4+s.crit*s.atk*2);
+export const power=id=>Math.round(powOf(heroStats(id))*(1+.02*(S.heroes[id].b+S.heroes[id].u+(S.heroes[id].t||1)-3)+.04*pasOf(id).length));
+export const teamPower=(t=S.team)=>t.reduce((a,i)=>a+(i?power(i):0),0);
+export const skillK=l=>1+.07*(l-1);
+export function allySpec(id){const h=S.heroes[id];return{def:HERO[id],key:id,lv:h.lv,star:starOf(id),stats:heroStats(id),pas:pasOf(id),ultK:skillK(h.u),basK:skillK(h.b),tecK:skillK(h.t||1),skin:S.skin[id]?.on}}
+export function foeSpec(e,mul){const d=defOf(e.id),s=calc({...d,r:3},e.lv,0);let H=mul.hp,A=mul.atk;if(e.elite){H*=1.7;A*=1.15}if(e.boss){H*=(e.boss>=1?4.6:3.4)*(e.boss>=1?(d.hpm||1):1);A*=e.boss>=1?1.25:1.1}
+ s.hp*=H;s.atk*=A;s.def*=mul.def;if(e.boss){s.rng=Math.max(s.rng,2);s.spd*=.85;if(d.c=='mago')s.rng=4}
+ return{def:d,key:d.id,lv:e.lv,stats:s,pas:e.pas||[],boss:e.boss||0,elite:e.elite,mech:e.mech,minion:(e.mech||d.mech)=='summon'?foeSpec({id:e.minion||d.minion,lv:e.lv},{...mul,hp:mul.hp*.55}):null}}
+export const stageWaves=st=>st.waves.map(w=>w.map(e=>foeSpec(e,st.mul)));
+export const foePower=waves=>Math.round(Math.max(...waves.map(w=>w.reduce((a,s)=>a+powOf(s.stats)*(s.boss?.55:1),0)))*1.08);
+// ---- economia
+export const lvCost=l=>({gold:Math.round(42*Math.pow(l,1.3)),tomes:Math.round(1+l*.55)});
+export const skCost=l=>({gold:300*l*l,ess:l*2});
+export const STARC=[0,0,20,40,60,90,130],starCost=s=>({sh:STARC[s],ess:s*6,gold:800*s*s});
+export const enhCost=g=>({gold:Math.round(120*(g.e+1)*g.r),ref:1+(g.e*.8|0)});
+export const enMax=()=>60+S.lv*2,EN_MS=300000;
+export function tickEnergy(){const m=enMax(),n=Date.now();if(S.en>=m){S.enT=n;return}const k=Math.floor((n-S.enT)/EN_MS);if(k>0){S.en=Math.min(m,S.en+k);S.enT+=k*EN_MS}}
+const NAMES={gold:'gold',gems:'gems',tickets:'tickets',ess:'ess',tomes:'tomes',ref:'ref',en:'en'};
+export function give(r){const out=[];for(const k in r){if(!r[k])continue;if(k=='gear'){for(const g of r.gear){g.id=S.gid++;S.gear.push(g);out.push({k:'gear',g})}}else if(k=='shards'){for(const [i,n] of r.shards){S.shards[i]=(S.shards[i]||0)+n;out.push({k:'shard',id:i,n})}}else if(NAMES[k]){S[k]+=r[k];out.push({k,n:r[k]})}}return out}
+export const can=c=>Object.entries(c).every(([k,v])=>k=='sh'||S[k]>=v);
+export function pay(c){if(!can(c))return false;for(const k in c)if(k!='sh')S[k]-=c[k];return true}
+export const xpNeed=l=>Math.round(40+l*22+l*l*1.2);
+export function gainXp(n){S.xp+=n;let up=0;while(S.lv<60&&S.xp>=xpNeed(S.lv)){S.xp-=xpNeed(S.lv);S.lv++;up++;S.en+=15;S.gems+=30}return up}
+export function mkGear(ilv,luck=0,r=Math.random){const q=r()-luck,R=q<.03?5:q<.13?4:q<.38?3:q<.7?2:1,g={s:r()*4|0,r:R,p:Math.max(1,ilv),e:0,by:null};if(R>=3)g.sub=[['atk','hp','def'][r()*3|0],[.04,.07,.11][R-3]];return g}
+// ---- progresso de missões
+export function newDay(){const d=today();if(S.day!=d){S.day=d;S.daily={};S.dclaim={};S.arena.n=0;S.dun={};S.titan={};S.shop={day:d,b:{}}}}
+export function mark(k,n=1){S.daily[k]=(S.daily[k]||0)+n;S.st[k]=(S.st[k]||0)+n}
+export const DAILY=[{k:'wins',n:3,t:'Vença 3 batalhas',r:{gold:1500,tomes:8}},{k:'pulls',n:1,t:'Invoque 1 herói',r:{gems:40}},{k:'ups',n:3,t:'Suba 3 níveis de heróis',r:{gold:1000,ess:4}},{k:'enh',n:1,t:'Aprimore 1 equipamento',r:{ref:8}},{k:'arena',n:1,t:'Dispute 1 duelo na Arena',r:{gems:40}},{k:'energy',n:30,t:'Gaste 30 de energia',r:{tickets:1}}];
+export const ACH=[{id:'prog',t:n=>`Conclua ${n} fases da campanha`,v:()=>S.prog,s:[5,15,30,50,75,100,150,200,250],r:i=>({gems:100+i*40,tickets:1+(i>>1)})},
+ {id:'col',t:n=>`Reúna ${n} heróis`,v:()=>Object.keys(S.heroes).length,s:[6,10,15,20,26],r:i=>({gems:150+i*100})},
+ {id:'wins',t:n=>`Vença ${n} batalhas`,v:()=>S.st.wins,s:[10,30,80,200,500],r:i=>({gems:80+i*50,ess:10+i*10})},
+ {id:'bosses',t:n=>`Derrote ${n} chefes`,v:()=>S.st.bosses,s:[1,5,15,30,50],r:i=>({tickets:2+i})},
+ {id:'ups',t:n=>`Suba ${n} níveis de heróis`,v:()=>S.st.ups,s:[10,50,150,300],r:i=>({tomes:30+i*40,gold:2000*(i+1)})},
+ {id:'evo',t:n=>`Evolua estrelas ${n} vez(es)`,v:()=>S.st.evo,s:[1,5,15,30],r:i=>({ess:20+i*20,gems:100})},
+ {id:'tower',t:n=>`Alcance o andar ${n} da Torre`,v:()=>S.tower,s:[5,15,30,50],r:i=>({gems:100+i*60,ref:20+i*15})}];
+export const achState=a=>{const i=S.ach[a.id]||0;return i>=a.s.length?null:{i,n:a.s[i],v:Math.min(a.v(),a.s[i]),ok:a.v()>=a.s[i],r:a.r(i)}};
+export const LOGIN=[{gold:2000},{gems:100},{tomes:25},{tickets:2},{ess:20},{gems:200},{tickets:5,gems:200}];
+// ---- invocação
+export const RATE=[0,.25,.35,.28,.10,.02],PITY5=60,PITY4=10,COST1=150,COST10=1400,DUP=20;
+export function rollOne(r=Math.random){S.pity5++;S.pity4++;let R;const q=r();
+ if(S.pity5>=PITY5||q<RATE[5])R=5;else if(S.pity4>=PITY4||q<RATE[5]+RATE[4])R=4;else R=q<.40?3:q<.75?2:1;
+ if(R==5)S.pity5=0;if(R>=4)S.pity4=0;const l=HEROES.filter(h=>h.r==R),h=l[r()*l.length|0],isNew=!S.heroes[h.id];
+ if(isNew)S.heroes[h.id]=nh();else S.shards[h.id]=(S.shards[h.id]||0)+DUP;
+ S.pulls++;S.hist.unshift({h:h.id,d:Date.now()});S.hist.length=Math.min(S.hist.length,60);return{id:h.id,r:R,isNew}}
+export function summon(n){const tk=S.tickets>=n;if(tk)S.tickets-=n;else{const c=n==10?COST10:COST1;if(S.gems<c)return null;S.gems-=c}
+ const out=Array.from({length:n},()=>rollOne());mark('pulls',n);save();return out}
+// ---- evolução
+export function levelUp(id,times=1){const h=S.heroes[id];let k=0;while(k<times&&h.lv<maxLv()&&pay(lvCost(h.lv))){h.lv++;k++}if(k){mark('ups',k);save()}return k}
+export function skillUp(id,w){const h=S.heroes[id];h[w]||=1;if(h[w]>=10||!pay(skCost(h[w])))return false;h[w]++;save();return true}
+export function starUp(id){const h=S.heroes[id],t=starOf(id)+1;if(t>6)return false;const c=starCost(t);if((S.shards[id]||0)<c.sh||!can(c))return false;pay(c);S.shards[id]-=c.sh;h.star++;S.st.evo++;save();return true}
+export function equip(id,gid){const g=S.gear.find(x=>x.id==gid);if(!g)return;if(g.by)S.heroes[g.by].eq[g.s]=0;const o=S.heroes[id].eq[g.s];if(o){const p=S.gear.find(x=>x.id==o);if(p)p.by=null}S.heroes[id].eq[g.s]=gid;g.by=id;save()}
+export function unequip(gid){const g=S.gear.find(x=>x.id==gid);if(g?.by){S.heroes[g.by].eq[g.s]=0;g.by=null;save()}}
+export function autoEquip(id){for(let s=0;s<4;s++){const c=S.gear.filter(g=>g.s==s&&(!g.by||g.by==id)).sort((a,b)=>gearVal(b)-gearVal(a))[0];if(c&&c.by!=id)equip(id,c.id)}}
+export function enhance(gid){const g=S.gear.find(x=>x.id==gid);if(!g||g.e>=15||!pay(enhCost(g)))return false;g.e++;mark('enh');save();return true}
+export const sellVal=g=>Math.round(80*g.r*g.r*(1+g.p*.05)+g.e*60*g.r);
+export function sell(gid){const i=S.gear.findIndex(x=>x.id==gid);if(i<0||S.gear[i].by)return;S.gold+=sellVal(S.gear[i]);S.gear.splice(i,1);save()}
+// ---- modos: configurações de batalha
+export function endStage(st,sim){const g=st.g,first=g>=S.prog,r={gold:st.rew.gold,tomes:st.rew.tomes,ess:st.rew.ess,ref:st.rew.ref};
+ const pool=HEROES.filter(h=>h.r<=3||g>60&&h.r<=4||g>150);if(Math.random()<(st.boss?.9:.35)){const h=pool[(g*7+(Math.random()*4|0))%pool.length];r.shards=[[h.id,st.boss?4+(g/60|0):2]]}
+ if(first||Math.random()<.45)r.gear=[mkGear(st.lv,st.boss?.06:0)];
+ if(first){r.gems=st.first.gems;r.tickets=st.first.tickets;S.prog=Math.max(S.prog,g+1)}
+ S.stars[g]=Math.max(S.stars[g]||0,sim.stars);if(st.boss)S.st.bosses++;mark('wins');return{r,xp:st.rew.xp,first}}
+export function towerFloor(n){const g=Math.min(249,Math.round(n*3.1)),st=stage(Math.min(249,g-g%5+(n%5==0?4:2)));const m=foeMul(g),k=1+n*.004;return{waves:st.waves.map(w=>w.map(e=>foeSpec(e,{hp:m.hp*k*1.1,atk:m.atk*k,def:m.def}))),world:st.world,rew:{gold:400+n*70,ess:2+(n*.25|0),gems:n%5==0?60:15}}}
+export function arenaFoe(k){ // times controlados por IA, montados com heróis reais
+ const pts=S.arena.pts+[-60,20,110][k],seed=(S.st.arena||0)*3+k+1;let a=seed*48271%2147483647;const r=()=>(a=a*48271%2147483647)/2147483647;
+ const by=c=>HEROES.filter(h=>c.includes(h.c)),pick=l=>l[r()*l.length|0];const team=[];const add=l=>{let h,i=0;do h=pick(l);while(team.includes(h)&&i++<20);team.push(h)};
+ add(by(['tanque']));add(by(['guerreiro','assassino']));add(by(['mago']));add(by(['arqueiro','suporte']));add(by(['curandeiro']));
+ const L=Math.max(1,Math.round((S.team.reduce((x,i)=>x+(i?S.heroes[i].lv:0),0)/Math.max(1,S.team.filter(Boolean).length))+[-2,0,2][k])),m=[.68,.84,1][k]*Math.min(1.25,.78+(S.arena.pts-1000)*.0004);
+ return{n:['Bronze','Prata','Ouro'][k]+' · Esquadra '+['Alba','Brisa','Cinza','Delta','Éter','Fulgor','Gávea','Hera'][seed%8],pts,k,gain:[12,20,32][k],team:team.map(d=>{const s=calc(d,L,1);s.hp*=m;s.atk*=m;return{def:d,key:d.id,lv:L,star:Math.min(6,d.r+1),stats:s,pas:L>=10?[d.pas[0]]:[]}})}}
+export const DUNS=[{id:'ouro',n:'Cofre Dourado',d:'Muito ouro',foes:['ferreiro','enfaixado','saqueador'],w:1,r:g=>({gold:2500+g*160})},{id:'tomo',n:'Biblioteca Alada',d:'Tomos de experiência',foes:['eco','olho','fatuo'],w:4,r:g=>({tomes:22+(g*.7|0)})},{id:'ess',n:'Veio de Essência',d:'Essência e pedras de refino',foes:['gelatina','floco','casca'],w:2,r:g=>({ess:8+(g*.16|0),ref:8+(g*.12|0)})}];
+export function dungeon(d){const g=Math.max(2,S.prog-2),lv=enemyLv(g),m=foeMul(g),T=k=>Array.from({length:k},(_,i)=>foeSpec({id:d.foes[i%3],lv,elite:k>3&&i==0},m));return{waves:[T(3),T(4)],world:d.w,rew:d.r(g)}}
+export function titan(){const w=new Date().getDay()%5,g=Math.max(5,S.prog),lv=enemyLv(g),m=foeMul(g),id=['raizgor','khepur','ysgrim','magnar','semnome'][w],s=foeSpec({id,lv,boss:1},m);const ref=s.stats.hp;s.stats.hp*=12;return{waves:[[s]],world:w,ref,def:ENEMIES[id],tiers:[.4,1,2,3.5,6],rew:t=>({gold:1500*t+g*30*t,gems:30*t,ess:4*t,tickets:t>=4?1:0})}}
+export const EXPS=[{h:.5,n:'Patrulha',r:l=>({gold:500+l*30,tomes:4})},{h:2,n:'Escolta',r:l=>({gold:1500+l*80,tomes:10,ref:5})},{h:8,n:'Ruínas',r:l=>({gold:4000+l*160,ess:12,gems:40})}];
+export function shopItems(){const d=S.shop.day||today();let a=[...d].reduce((x,c)=>x*31+c.charCodeAt(0)|0,7)>>>0;const r=()=>(a=(a*1103515245+12345)&0x7fffffff)/0x7fffffff;const h=HEROES.filter(x=>x.r<=4)[r()*22|0],h2=HEROES.filter(x=>x.r<=5&&x.r>=3)[r()*15|0],L=enemyLv(S.prog);
+ return[{id:'free',n:'Baú do Farol',i:'chest',free:1,g:()=>({gold:800+S.prog*40,tomes:5,gems:20})},{id:'tomes',n:'20 Tomos',i:'tomes',c:{gold:2400},m:3,g:()=>({tomes:20})},{id:'ess',n:'10 Essências',i:'ess',c:{gold:5000},m:2,g:()=>({ess:10})},{id:'ref',n:'15 Pedras de Refino',i:'ref',c:{gold:3000},m:3,g:()=>({ref:15})},{id:'sh1',n:'10 Fragmentos',h:h.id,c:{gold:4000+h.r*1500},m:2,g:()=>({shards:[[h.id,10]]})},{id:'sh2',n:'10 Fragmentos',h:h2.id,c:{gems:60*h2.r},m:2,g:()=>({shards:[[h2.id,10]]})},{id:'tk',n:'Selo de Invocação',i:'tickets',c:{gems:130},m:5,g:()=>({tickets:1})},{id:'gear',n:'Arsenal do Dia',i:'gear',c:{gems:160},m:2,g:()=>({gear:[mkGear(L,.25)]})},{id:'en',n:'+60 de Energia',i:'en',c:{gems:50},m:4,g:()=>({en:60})}]}
+export const skinPrice=id=>HERO[id].r*100;
