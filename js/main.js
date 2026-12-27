@@ -1,22 +1,25 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227c';
-import {E,show,want,thumb} from './engine.js?v=20261227c';
-import {ic} from './icons.js?v=20261227c';
-import {Hud,img} from './hud.js?v=20261227c';
-import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227c';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227c';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227c';
-import {loadMesh,loadProp} from './models.js?v=20261227c';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227c';
-import * as P from './progress.js?v=20261227c';
-import {S} from './progress.js?v=20261227c';
-import {Sim} from './sim.js?v=20261227c';
-import {sfx,unlock,music,setAudio} from './audio.js?v=20261227c';
+import * as E0 from './engine.js?v=20261227d';
+import {E,show,want,thumb} from './engine.js?v=20261227d';
+import {ic} from './icons.js?v=20261227d';
+import {Hud,img} from './hud.js?v=20261227d';
+import {HubView,HeroView,SummonView,BattleView} from './views.js?v=20261227d';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227d';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227d';
+import {loadMesh,loadProp} from './models.js?v=20261227d';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227d';
+import * as P from './progress.js?v=20261227d';
+import {S} from './progress.js?v=20261227d';
+import {Sim} from './sim.js?v=20261227d';
+import {sfx,unlock,music,setAudio} from './audio.js?v=20261227d';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
 const CN={gold:'Ouro',gems:'Gemas',en:'Energia',tickets:'Selos',ess:'Essência',tomes:'Tomos',ref:'Pedras de refino'};
-let mapV,hub,hv,sv,bv,hud,cur={n:'hub'},battle=null;
+let mapV,hv,sv,bv,hud,cur={n:'hub'},battle=null;
+// menu 2D sobre arte pintada (hub.webp): view minima so para o engine trocar de cena e pausar o canvas
+const hub={enter(){E.pause=true},sync(){},resize(){},update(){}};
+const HUBPOI2=[['campanha','Campanha',50,49],['arena','Arena',10,34],['guilda','Guilda',13,60],['correio','Caixa de Correio',25,71],['fonte','Fonte dos Desejos',50,70],['loja','Mercado',85,64],['invocar','Invocação',83,51],['torre','Torre',75,39],['eventos','Evento',79,21]];
 let tt;const toast=t=>{const e=q('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1700)};
 // ---------- componentes
 const stars=(n,m=5)=>`<span class="s stars">${Array.from({length:Math.max(n,m)},(_,i)=>ic(i<n?(n>5?'star6':'star'):'star0')).join('')}</span>`;
@@ -38,14 +41,13 @@ const dots=()=>({missoes:P.DAILY.some((d,i)=>(S.daily[d.k]||0)>=d.n&&!S.dclaim[i
 const canUp=id=>{const h=S.heroes[id],t=P.starOf(id)+1;return h.lv<P.maxLv()&&P.can(P.lvCost(h.lv))||t<=6&&(S.shards[id]||0)>=P.starCost(t).sh&&P.can(P.starCost(t))};
 // ---------- telas
 const SC={
- hub(){if(E.cur!=hub)show(hub);hub.sync();E.pause=false;music('hub');const d=dots(),av=S.team.find(Boolean)||'kaena',st=S.prog<STAGES?stage(S.prog):null,hr=new Date(),clock=String(hr.getHours()).padStart(2,'0')+':'+String(hr.getMinutes()).padStart(2,'0');
-  ui.innerHTML=`${hub.poi.map(p=>`<button class="poi ${p.id=='campanha'?'main':''}" data-p="${p.id}" data-a="go:${p.id}"><b class="${d[p.id]?'dot':''}">${p.n}</b></button>`).join('')}
+ hub(){if(E.cur!=hub)show(hub);E.pause=true;music('hub');const d=dots(),av=S.team.find(Boolean)||'kaena',st=S.prog<STAGES?stage(S.prog):null,hr=new Date(),clock=String(hr.getHours()).padStart(2,'0')+':'+String(hr.getMinutes()).padStart(2,'0');
+  ui.innerHTML=`<div class="hubbg" aria-hidden="true"></div>${HUBPOI2.map(([id,n,x,y])=>`<button class="poi poi2 ${id=='campanha'?'main':''}" style="left:${x}%;top:${y}%" data-a="go:${id}" aria-label="${n}"><b class="${d[id]?'dot':''}">${n}</b></button>`).join('')}
   <div class="top"><button class="prof" data-a="perfil" aria-label="Perfil"><span class="av">${img(av)}</span><span class="lv">${S.lv}</span><span class="plate"><span class="nm">${esc(S.name)}</span><span class="xp"><b style="width:${Math.min(100,S.xp/P.xpNeed(S.lv)*100)}%"></b></span><span class="vip">VIP 0</span></span></button>${curBar(['en','gold','gems'],'<button class="dol" data-a="go:loja" aria-label="Mercado">$</button>')}</div>
   <div class="side"><button data-a="go:eventos" class="${d.eventos?'dot':''}"><span>${ic('star')}</span>Evento</button><button data-a="go:missoes" class="${d.missoes?'dot':''}"><span>${ic('quest')}</span>Missões</button></div>
   ${st?`<button class="jogue" data-a="fase:${S.prog}"><span class="jf">${img(av)}</span><span class="jt"><b>Jogue!</b><small>${st.name} · ${st.title}${st.boss?' · chefe à espera':''}<br>Poder ${fmt(P.teamPower())} / recomendado ${fmt(P.foePower(P.stageWaves(st)))}</small></span><span class="btn g s">Lutar</span></button>`:`<button class="jogue" data-a="go:torre"><span class="jf">${img(av)}</span><span class="jt"><b>Jogue!</b><small>Campanha concluída<br>Torre dos Ecos · andar ${S.tower+1}</small></span><span class="btn s">Subir</span></button>`}
   <button class="rank" data-a="go:arena"><span class="rk">${ic('gear')}</span><span class="rt"><b>Rank</b><small>${S.arena.pts} pontos · ${clock}</small></span></button>
-  <nav class="nav"><button data-a="go:herois" class="${d.herois?'dot':''}">${ic('heroes')}Heróis</button><button data-a="go:bolsa">${ic('gear')}Itens</button><button class="big" data-a="go:campanha">${ic('camp')}Campanha</button><button data-a="go:invocar" class="${d.invocar?'dot':''}">${ic('summon')}Invocar</button><button data-a="go:missoes" class="${d.missoes?'dot':''}">${ic('quest')}Missões</button></nav>`;
-  hub.labels.clear();ui.querySelectorAll('.poi').forEach(e=>hub.labels.set(e.dataset.p,e))},
+  <nav class="nav"><button data-a="go:herois" class="${d.herois?'dot':''}">${ic('heroes')}Heróis</button><button data-a="go:bolsa">${ic('gear')}Itens</button><button class="big" data-a="go:campanha">${ic('camp')}Campanha</button><button data-a="go:invocar" class="${d.invocar?'dot':''}">${ic('summon')}Invocar</button><button data-a="go:missoes" class="${d.missoes?'dot':''}">${ic('quest')}Missões</button></nav>`;},
  campanha(w){E.pause=false;const cw=Math.min(4,S.prog/50|0);if(w===undefined||w===null)w=cw;w=+w;cur.arg=w;const x=WORLDS[w],k=w+':'+S.prog+':'+S.team.find(Boolean);if(!mapV||mapV.dead||mapV.key!=k){mapV=new MapView(w);mapV.key=k;show(mapV)}else if(E.cur!=mapV)show(mapV);let n=0;for(let g=w*50;g<w*50+50;g++)n+=S.stars[g]||0;const nx=S.prog-w*50;
   ui.innerHTML=`<div class="trilha">${x.ch.map((c,ci)=>{const b=w*50+ci*5;return `<div class="placa ${b>S.prog?'lk':''}" data-x="${ci*5+.35}"><b>${ci+1}. ${c}</b>${b<=S.prog&&SCENES[w+'-'+ci]?`<button data-a="rever:${w}-${ci}" aria-label="Rever a história de ${c}">${ic('mago')}</button>`:''}</div>`}).join('')}${Array.from({length:50},(_,i)=>{const g=w*50+i,s=S.stars[g]||0,lk=g>S.prog,bs=i%5==4;return `<button class="fz ${lk?'lk':''} ${g==S.prog?'nw':''} ${bs?'bs':''}" data-i="${i}" data-a="${lk?'lockf':'fase:'+g}" aria-label="Fase ${stageName(g)}${lk?', trancada':''}"><b>${(i/5|0)+1}-${i%5+1}</b>${s?`<span>${[0,1,2].map(k=>ic(k<s?'star':'star0')).join('')}</span>`:''}${g==S.prog?'<i class="seta"></i>':''}</button>`}).join('')}</div>
   ${head(x.n,['en','gold','gems']).replace('<header>','<header class="tr">')}<div class="tot">${ic('star')}<b>${n}/150</b><small>Estrelas</small></div>
@@ -88,7 +90,7 @@ function go(n,arg,o={}){if(o.push!==false&&cur.n!=n)hist.push(cur);cur={n,arg,..
 const re=()=>{const y=ui.querySelector('.body')?.scrollTop||0;SC[cur.n](cur.arg);const b=ui.querySelector('.body');if(b)b.scrollTop=y};
 const home=()=>{hist.length=0;cur={n:'hub'};SC.hub()};
 // ---------- história
-function story(key,done){const L=SCENES[key];if(!L){done?.();return}let i=0,ti=0;E.pause=false;if(E.cur!=hub&&E.cur!=mapV&&!battle)show(hub);ui.innerHTML='';const el=document.createElement('div');el.className='sty';md.innerHTML='';md.append(el);const who=[...new Set(L.map(l=>l.w))];who.forEach(w=>want(w,1));
+function story(key,done){const L=SCENES[key];if(!L){done?.();return}let i=0,ti=0;const bgHub=E.cur!=mapV&&!battle;if(bgHub&&E.cur!=hub)show(hub);E.pause=bgHub;ui.innerHTML=bgHub?'<div class="hubbg" aria-hidden="true"></div>':'';const el=document.createElement('div');el.className='sty';md.innerHTML='';md.append(el);const who=[...new Set(L.map(l=>l.w))];who.forEach(w=>want(w,1));
  const draw=()=>{const l=L[i],d=defOf(l.w),nm=l.w=='semnome'?'O Sem-Nome':d.n.split(',')[0],side=who.indexOf(l.w)%2?'r':'l';el.innerHTML=`<div class="pt ${side}">${img(l.w,1)}</div><button class="btn t s skip" data-x>Pular</button><div class="tx"><span class="wh">${nm}</span><span class="tt"></span></div>`;el.querySelector('img').style.width='100%';const t=el.querySelector('.tt');let k=0;clearInterval(ti);ti=setInterval(()=>{k+=2;t.textContent=l.t.slice(0,k);if(k>=l.t.length){clearInterval(ti);ti=0}},22)};
  const fin=()=>{clearInterval(ti);md.innerHTML='';done?.()};el.onclick=e=>{e.stopPropagation();unlock();if(e.target.closest('[data-x]'))return fin();sfx('tap');if(ti){clearInterval(ti);ti=0;el.querySelector('.tt').textContent=L[i].t;return}if(++i<L.length)draw();else fin()};draw()}
 // ---------- batalhas
@@ -99,7 +101,7 @@ function startBattle(c){const al=S.team.map(i=>i&&P.allySpec(i));if(!al.some(Boo
 function endBattle(s){const c=battle.c;const r=c.end(s);r.r={...(r.r||{})};r.r.gold=(r.r.gold||0)+s.gold;if(s.win||c.limit)r.r.ref=(r.r.ref||0)+s.chests;const up=r.xp?P.gainXp(r.xp):0;const L=r.r?P.give(r.r):[];if(up)S.mail.push({id:'lv'+S.lv,t:`Nível ${S.lv}!`,m:'O Farol brilha mais forte com você. Pipa trouxe um presente.',r:{gems:50,tomes:5+S.lv}});P.save();
  const al=s.units.filter(u=>!u.side),mx=Math.max(1,...al.map(u=>u.dealt)),win=r.win??s.win;
  modal(`<div class="res"><div><h2 style="font-size:38px;color:${win?'var(--coral)':'#60706f'}">${r.t||(win?'Vitória!':'Derrota')}</h2>${win&&r.stars!==0?`<div class="sr">${[0,1,2].map(i=>ic(i<s.stars?'star':'star0')).join('')}</div>`:''}${r.msg?`<p style="margin-bottom:10px">${r.msg}</p>`:''}${s.chests&&win?`<p class="mut" style="margin-bottom:8px">${s.chests} baú${s.chests>1?'s':''} aberto${s.chests>1?'s':''}: +${s.chests} pedra${s.chests>1?'s':''} de refino</p>`:''}${L.length?rew(L):''}${up?`<p class="h3" style="margin-top:12px">Conta subiu para o nível ${S.lv}: limite de herói ${P.maxLv()} e energia extra</p>`:''}</div><div><div style="margin:4px 0 12px;display:grid;gap:5px">${al.map(u=>`<div class="row" style="gap:7px"><span style="width:32px;border-radius:9px;overflow:hidden;background:${RARC[u.def.r]};${u.dead?'filter:grayscale(1)':''}">${img(u.def.id)}</span><div class="pb f"><b style="width:${u.dealt/mx*100}%;background:linear-gradient(#ffc08a,var(--coral))"></b><span>${fmt(u.dealt)} de dano${u.healed>u.dealt*.3?` · ${fmt(u.healed)} de cura`:''}</span></div></div>`).join('')}</div>${win?'':`<div class="row" style="margin-bottom:8px"><button class="btn t s f" data-a="fim:herois">Fortalecer</button><button class="btn t s f" data-a="fim:invocar">Invocar</button></div>`}<div class="row"><button class="btn t f w" data-a="fim:sair">Sair</button>${c.again?`<button class="btn g f w" data-a="fim:de-novo">De novo</button>`:''}${win&&c.next?`<button class="btn f w" data-a="fim:prox">Próxima</button>`:''}</div></div></div>`,'larga')}
-function leaveBattle(){battle=null;hudEl.hidden=true;close();E.pause=false;show(hub)}
+function leaveBattle(){battle=null;hudEl.hidden=true;close();show(hub)}
 const prep=c=>{c.rec=c.rec||P.foePower(c.waves);go('fase',null,{st:{cfg:c}})};
 function openStage(g){const st=stage(g),w=P.stageWaves(st),key=(g/50|0)+'-'+(g%50/5|0);const bf=w.at(-1).find(e=>e.boss);const c={g,title:`${st.name} · ${st.title}`,desc:bf?`${bf.def.n.split(',')[0]} guarda este ponto do caminho. Quebre a barra branca quando ele carregar um golpe.`:st.waves.some(x=>x.some(e=>e.elite))?'Um inimigo de elite lidera o grupo. Ele aguenta mais e bate mais forte.':WORLDS[st.world].d,waves:w,world:st.world,en:5,rec:P.foePower(w),again:()=>openStage(g),next:g+1<STAGES?()=>openStage(g+1):null,pre:`${rewO({...st.rew,xp:0,...(g>=S.prog?st.first:{})})}`,
   end(s){if(!s.win)return{msg:s.t>s.limit?'O tempo acabou. Tente mais dano ou um tanque a menos.':'Suba níveis, equipe itens ou explore a vantagem de elemento.'};const o=P.endStage(st,s);if(o.first&&st.isWorldBoss)c.fim='fim-'+st.world;return{...o,msg:o.first?'Primeira vitória nesta fase!':''}}};
@@ -162,7 +164,7 @@ const fsOk=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),
 const travaDeitado=()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch{}};
 const full=()=>{try{const e=document.documentElement;if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);try{screen.orientation?.unlock?.()}catch{}}else{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);Promise.resolve(p).then(travaDeitado).catch(()=>toast('Este navegador não permite tela cheia'))}}catch{toast('Este navegador não permite tela cheia')}};
 document.addEventListener('fullscreenchange',()=>{if(fsOn())travaDeitado();fitEstavel()});
-let dn=null;const cv=q('#cv');addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.fz),input,.scr,.box,.hero'))return;dn={l:xy(e)[0],m:0}});addEventListener('pointermove',e=>{if(!dn)return;const x=xy(e)[0],d=x-dn.l;dn.l=x;dn.m+=Math.abs(d);if(dn.m>5&&!md.firstChild)E.cur?.drag?.(d)});addEventListener('pointerup',e=>{if(!dn)return;const m=dn.m;dn=null;if(m>8||md.firstChild)return;unlock();const z=e.target.closest?.('.fz');if(z){sfx('tap');const[n,...a]=z.dataset.a.split(':');return A[n](...a)}if(E.cur==hub&&cur.n=='hub')hub.pick(...xy(e))&&sfx('up');else if(E.cur==hv)hv.act()});addEventListener('pointercancel',()=>dn=null);
+let dn=null;const cv=q('#cv');addEventListener('pointerdown',e=>{if(e.target.closest('button:not(.fz),input,.scr,.box,.hero'))return;dn={l:xy(e)[0],m:0}});addEventListener('pointermove',e=>{if(!dn)return;const x=xy(e)[0],d=x-dn.l;dn.l=x;dn.m+=Math.abs(d);if(dn.m>5&&!md.firstChild)E.cur?.drag?.(d)});addEventListener('pointerup',e=>{if(!dn)return;const m=dn.m;dn=null;if(m>8||md.firstChild)return;unlock();const z=e.target.closest?.('.fz');if(z){sfx('tap');const[n,...a]=z.dataset.a.split(':');return A[n](...a)}if(E.cur==hv)hv.act()});addEventListener('pointercancel',()=>dn=null);
 // rolagem própria quando o jogo está girado (aparelho em pé)
 {let g=null,raf=0;const find=(e,v)=>{for(let n=e;n&&n.id!='app';n=n.parentElement){const s=getComputedStyle(n);if(v?/auto|scroll/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+2:/auto|scroll/.test(s.overflowX)&&n.scrollWidth>n.clientWidth+2)return n}return null};
  addEventListener('touchstart',e=>{cancelAnimationFrame(raf);g=null;if(innerWidth>=innerHeight||e.touches.length>1)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,el:e.target,s:null,v:0,t:performance.now()}},{passive:true});
@@ -177,10 +179,10 @@ setInterval(()=>{if(!S)return;P.newDay();if(cur.n=='hub'&&!battle)refresh();if(c
 // ---------- início
 let saveMsg='Progresso salvo neste aparelho.';const bar=(k,t)=>{q('#bbar').style.width=k+'%';q('#bpc').textContent=Math.round(k)+'%';if(t)q('#bmsg').textContent=t};const nap=()=>new Promise(r=>setTimeout(r,20));
 const meshes=async l=>{for(const id of l)try{await loadMesh(id);E0.redo(id);if(cur.n=='hub'&&!battle&&hub&&E.cur==hub)hub.sync()}catch(e){console.warn('modelo',id,e.message)}};
-async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...T.map(i=>()=>loadMesh(i)),...CENARIO.map(i=>()=>loadProp(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}hub=new HubView();bar(80);await nap();
+async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...T.map(i=>()=>loadMesh(i)),...CENARIO.map(i=>()=>loadProp(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227c" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227d" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();
