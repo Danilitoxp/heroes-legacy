@@ -1,7 +1,7 @@
 // PROGRESSÃO, ECONOMIA, INVENTÁRIO, INVOCAÇÃO e SALVAMENTO
-import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zf';
-import * as R from './runas.js?v=20261227zf';
-import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zf';
+import {HEROES,HERO,CLASSES,ENEMIES,defOf} from './heroes.js?v=20261227zg';
+import * as R from './runas.js?v=20261227zg';
+import {stage,STAGES,foeMul,enemyLv} from './campaign.js?v=20261227zg';
 export const VER=1,KEY='heroes-legacy-v1';
 export let S=null;
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};

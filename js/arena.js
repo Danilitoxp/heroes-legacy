@@ -1,8 +1,8 @@
 // ARENAS DE BATALHA: estrada larga de pedra em diagonal, mata baixa nas bordas e câmera do alto.
 // Tudo é geometria 3D própria; os pisos são pintados em canvas (sem imagem externa).
 import * as THREE from 'three';
-import {Build,toon,sph,cap,cyl,cone,box,tor,oct,ico,ext,shade,prop} from './models.js?v=20261227zf';
-import {THEMES,PR,rng,noise,sky,lights,liquid,finish} from './world.js?v=20261227zf';
+import {Build,toon,sph,cap,cyl,cone,box,tor,oct,ico,ext,shade,prop} from './models.js?v=20261227zg';
+import {THEMES,PR,rng,noise,sky,lights,liquid,finish} from './world.js?v=20261227zg';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // paleta por mundo: chão [base, claro, escuro, detalhe], pedra [tons], rejunte, terra da borda, luz
 const A=[

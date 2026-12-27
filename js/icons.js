@@ -66,6 +66,6 @@ export const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="
 const PIC={en:'energia',gold:'ouro',gems:'gema',mais:'mais',dolar:'dolar',chest:'bau',battle:'espadas',guerreiro:'espadas',espadas:'espadas',curandeiro:'coracao',coracao:'coracao',pocao:'pocao'};
 const PFB={en:'en',gold:'gold',gems:'gems',mais:'mais',dolar:'gold',chest:'chest',battle:'battle',guerreiro:'guerreiro',espadas:'battle',curandeiro:'curandeiro',coracao:'curandeiro',pocao:'ess'};
 export const pic=(n,c='')=>PIC[n]
- ?`<img class="pic ${c}" data-pfb="${n}" src="icones/${PIC[n]}.webp?v=20261227zf" alt="" draggable="false" decoding="async">`
+ ?`<img class="pic ${c}" data-pfb="${n}" src="icones/${PIC[n]}.webp?v=20261227zg" alt="" draggable="false" decoding="async">`
  :ic(n,c);
 if(typeof document!=='undefined')document.addEventListener('error',e=>{const i=e.target,n=i?.dataset?.pfb;if(!n)return;delete i.dataset.pfb;i.outerHTML=ic(PFB[n]||'star',[...i.classList].filter(x=>x!='pic').join(' '))},true);

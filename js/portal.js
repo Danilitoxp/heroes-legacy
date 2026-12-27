@@ -1,13 +1,13 @@
 // INVOCAÇÃO: santuário flutuante com o portal feito no Blender. Sequência de cinema:
 // braseiros acendem -> anéis giram e juntam luz -> silêncio -> cristal estilhaça -> herói salta do portal.
 import * as THREE from 'three';
-import {Char,Build,ico,toon} from './models.js?v=20261227zf';
-import {FX,TEX} from './fx.js?v=20261227zf';
-import {sky,finish,rng} from './world.js?v=20261227zf';
-import {E,ptH} from './engine.js?v=20261227zf';
-import {HERO,RARC} from './heroes.js?v=20261227zf';
-import {sfx,somCena} from './audio.js?v=20261227zf';
-import P from './m/portal.js?v=20261227zf';
+import {Char,Build,ico,toon} from './models.js?v=20261227zg';
+import {FX,TEX} from './fx.js?v=20261227zg';
+import {sky,finish,rng} from './world.js?v=20261227zg';
+import {E,ptH} from './engine.js?v=20261227zg';
+import {HERO,RARC} from './heroes.js?v=20261227zg';
+import {sfx,somCena} from './audio.js?v=20261227zg';
+import P from './m/portal.js?v=20261227zg';
 const V=THREE.Vector3,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const COR=['','#9fb4c8','#5fe08a','#4aa8ff','#c05cff','#ffb52a'],COR2=['','#e8f2ff','#d8ffd8','#d2f0ff','#ffd2ff','#fff2b0'];
 const C0=new V(0,2.45,-2.2),FOGO=[[-3.05,1.62,.6],[3.05,1.62,.6],[-2.75,1.62,-1.75],[2.75,1.62,-1.75]];
