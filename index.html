@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Heroes Legacy</title>
+<meta name="description" content="RPG 3D de coleção de heróis para celular, em português.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c3b44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Heroes Legacy">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="splash.webp">
+<link rel="stylesheet" href="game.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+ <canvas id="cv" aria-label="Cena 3D do jogo"></canvas>
+ <div id="hud" hidden></div>
+ <div id="ui"></div>
+ <div id="modal"></div>
+ <div id="toast" role="status"></div>
+ <div id="boot"><img class="logo" src="logo.webp" alt="Heroes Legacy"><div class="ld"><p id="bmsg">Acendendo o farol…</p><i><b id="bbar"></b></i><span id="bpc">0%</span></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
