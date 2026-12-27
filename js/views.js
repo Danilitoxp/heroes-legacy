@@ -1,18 +1,18 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227zc';
-import {HM} from './moves.js?v=20261227zc';
-import {FX,castFX,TEX} from './fx.js?v=20261227zc';
-import {Build,box,cyl,sph} from './models.js?v=20261227zc';
-import {finish} from './world.js?v=20261227zc';
-import PEDESTAL from './m/pedestal.js?v=20261227zc';
-import {geo} from './portal.js?v=20261227zc';
-import {battleWorld} from './arena.js?v=20261227zc';
-import {hubWorld,stageWorld,lights,HUBPOI} from './world.js?v=20261227zc';
-import {E,ptH,show} from './engine.js?v=20261227zc';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227zc';
-import {S} from './progress.js?v=20261227zc';
-import {sfx,somCena} from './audio.js?v=20261227zc';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227zd';
+import {HM} from './moves.js?v=20261227zd';
+import {FX,castFX,TEX} from './fx.js?v=20261227zd';
+import {Build,box,cyl,sph} from './models.js?v=20261227zd';
+import {finish} from './world.js?v=20261227zd';
+import PEDESTAL from './m/pedestal.js?v=20261227zd';
+import {geo} from './portal.js?v=20261227zd';
+import {battleWorld} from './arena.js?v=20261227zd';
+import {hubWorld,stageWorld,lights,HUBPOI} from './world.js?v=20261227zd';
+import {E,ptH,show} from './engine.js?v=20261227zd';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227zd';
+import {S} from './progress.js?v=20261227zd';
+import {sfx,somCena} from './audio.js?v=20261227zd';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -72,7 +72,7 @@ export class HeroView{
   lights(s,{hemi:['#fff0e0','#6a4a5a',1.75],dl:['#fff0d6',2.7]},{r:4,pos:[-3,6,5]});const k=new THREE.DirectionalLight('#ffa050',1.5);k.position.set(2,3,-5);s.add(k);
   const uB={value:.95},m=o=>{const x=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,...o});x.onBeforeCompile=q=>{q.uniforms.uB=uB;q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=outgoingLight*.45+vColor.rgb*uB;\n#include <opaque_fragment>').replace('void main() {','uniform float uB;\nvoid main() {')};return x};
   this.ped=new THREE.Group();this.ped.scale.set(.8,.8,.8);this.ped.position.y=-.01;for(const[k,o]of[['pedra',{}],['ouro',{roughness:.35,metalness:.5}]]){const x=new THREE.Mesh(geo(PEDESTAL[k]),m(o));x.receiveShadow=true;this.ped.add(x)}this.joia=new THREE.MeshBasicMaterial({color:'#7fe0ff'});this.ped.add(new THREE.Mesh(geo(PEDESTAL.joia),this.joia));s.add(this.ped);
-  this.bg=new THREE.Scene();new THREE.TextureLoader().load('ui/fundo-escuro.webp?v=20261227zc',x=>{x.colorSpace=THREE.SRGBColorSpace;this.bg.background=this.tx=x;this.cobre()});this.bg.background=new THREE.Color('#1a1220');
+  this.bg=new THREE.Scene();new THREE.TextureLoader().load('ui/fundo-escuro.webp?v=20261227zd',x=>{x.colorSpace=THREE.SRGBColorSpace;this.bg.background=this.tx=x;this.cobre()});this.bg.background=new THREE.Color('#1a1220');
   // feixe do avanço: cilindro de luz e dois anéis que sobem
   const lz=(g,f)=>{const x=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{a:{value:0},t:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float a,t;void main(){'+f+'}'}));x.renderOrder=5;x.visible=false;s.add(x);return x};
   this.fei=lz(new THREE.CylinderGeometry(1.25,1.05,7,36,1,true).translate(0,3.5,0),'float r=.62+.38*sin(v.x*38.+t*2.)*sin(v.x*17.-t*3.);float f=pow(1.-v.y,1.3)*r;gl_FragColor=vec4(mix(vec3(1.,.72,.2),vec3(1.,.97,.8),f)*f*1.25,f*a);');
@@ -83,15 +83,16 @@ export class HeroView{
  cobre(){const x=this.tx;if(!x||!this.w)return;const a=this.w/this.h,b=16/9;x.repeat.set(Math.min(1,a/b),Math.min(1,b/a));x.offset.set((1-x.repeat.x)/2,(1-x.repeat.y)/2)}
  resize(w,h){this.w=w;this.h=h;this.n=0;this.cobre()}
  // posição da janela em fração da tela: não depende do giro nem da escala
- medir(){const e=document.querySelector('.fJan'),u=document.querySelector('#ui');if(!e)return;let x=0,y=0;for(let n=e;n&&n!=u;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}const W=u.clientWidth,H=u.clientHeight;this.j=[x/W,y/H,e.offsetWidth/W,e.offsetHeight/H]}
- drag(dx){this.rot+=dx*.012;this.vr=dx*.012}
+ leave(){this.demo?.fim();this.demo=null}
+ medir(){const u=document.querySelector('#ui'),e=document.querySelector('.dJan.gr')||document.querySelector('.dJan,.fJan');if(!e)return;this.dm=e.classList.contains('dJan')&&!!this.demo;let x=0,y=0;for(let n=e;n&&n!=u&&n.id!='modal';n=n.offsetParent){x+=n.offsetLeft+(n!=e?n.clientLeft:0);y+=n.offsetTop+(n!=e?n.clientTop:0)}const W=u.clientWidth,H=u.clientHeight;this.j=[x/W,y/H,e.offsetWidth/W,e.offsetHeight/H]}
+ drag(dx){if(this.dm)return;this.rot+=dx*.012;this.vr=dx*.012}
  avanca(){this.av=0;this.c.play('win');this.fx.burst(0,.4,0,['#ffd35a','#fff7d0','#8ef07a'],40,5,{up:1})}
- act(){const c=this.c;if(c.st=='win')c.st='idle';if(c.st!='idle')return;const k=(this.k=((this.k||0)+1)%3);if(k==1){c.play('ult',1.25);sfx('ult');setTimeout(()=>{if(this.c==c&&E.cur==this)castFX(this.fx,c.def.ult?.fx,{x:0,z:0,side:0},[{x:0,z:1}],ELEMS[c.def.e].c)},620)}else if(k==2)c.play('win');else{c.play('attack',.7);sfx('shot')}this.nx=6}
- update(dt){if(this.av<2.1){const t=this.av+=dt,a=Math.min(1,t*6)*Math.max(0,Math.min(1,(2-t)*1.6));for(const m of[this.fei,this.cha]){m.visible=a>0;m.material.uniforms.a.value=a;m.material.uniforms.t.value=t*2}this.an.forEach((m,i)=>{const k=(t-.25-i*.45)/1.1;m.visible=k>0&&k<1;if(m.visible){m.position.y=.1+k*k*2.9;m.scale.setScalar(1.15-k*.35);m.material.uniforms.a.value=(1-k)*.95}})}this.rot+=this.vr*.9;this.vr*=.88;const c=this.c;if(c){c.root.rotation.y=this.rot;if(c.st=='win'&&c.at>2.2)c.st='idle';this.nx-=dt;if(this.nx<0){this.nx=7;c.play('attack',.8)}c.update(dt);const h=Math.max(1.7,c.height),D=Math.max(5.7,h*2.75);this.camera.position.set(0,h*.5+D*.3,D*.95);this.camera.lookAt(0,h*.5-.13,0);this.camera.updateMatrixWorld()}this.fx.update(dt,ptH())}
- render(R){if(this.n--<=0){this.n=12;this.medir()}const z=R.getSize(this.z||=new THREE.Vector2()),W=z.x,H=z.y;R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(this.bg,this.camera);const j=this.j;if(j){const x=j[0]*W,w=j[2]*W,h=j[3]*H,y=H-j[1]*H-h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.render(this.scene,this.camera)}R.setScissorTest(false);R.setViewport(0,0,W,H)}
+ act(){if(this.dm)return;const c=this.c;if(c.st=='win')c.st='idle';if(c.st!='idle')return;const k=(this.k=((this.k||0)+1)%3);if(k==1){c.play('ult',1.25);sfx('ult');setTimeout(()=>{if(this.c==c&&E.cur==this)castFX(this.fx,c.def.ult?.fx,{x:0,z:0,side:0},[{x:0,z:1}],ELEMS[c.def.e].c)},620)}else if(k==2)c.play('win');else{c.play('attack',.7);sfx('shot')}this.nx=6}
+ update(dt){if(this.dm&&this.demo?.v){this.demo.update(dt);return}if(this.av<2.1){const t=this.av+=dt,a=Math.min(1,t*6)*Math.max(0,Math.min(1,(2-t)*1.6));for(const m of[this.fei,this.cha]){m.visible=a>0;m.material.uniforms.a.value=a;m.material.uniforms.t.value=t*2}this.an.forEach((m,i)=>{const k=(t-.25-i*.45)/1.1;m.visible=k>0&&k<1;if(m.visible){m.position.y=.1+k*k*2.9;m.scale.setScalar(1.15-k*.35);m.material.uniforms.a.value=(1-k)*.95}})}this.rot+=this.vr*.9;this.vr*=.88;const c=this.c;if(c){c.root.rotation.y=this.rot;if(c.st=='win'&&c.at>2.2)c.st='idle';this.nx-=dt;if(this.nx<0){this.nx=7;c.play('attack',.8)}c.update(dt);const h=Math.max(1.7,c.height),D=Math.max(5.7,h*2.75);this.camera.position.set(0,h*.5+D*.3,D*.95);this.camera.lookAt(0,h*.5-.13,0);this.camera.updateMatrixWorld()}this.fx.update(dt,ptH())}
+ render(R){if(this.n--<=0){this.n=12;this.medir()}const z=R.getSize(this.z||=new THREE.Vector2()),W=z.x,H=z.y;R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(this.bg,this.camera);const j=this.j;if(j){const x=j[0]*W,w=j[2]*W,h=j[3]*H,y=H-j[1]*H-h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);if(this.dm&&this.demo?.v)this.demo.render(R,w/h);else R.render(this.scene,this.camera)}R.setScissorTest(false);R.setViewport(0,0,W,H)}
 }
 // ---------------- INVOCAÇÃO
-export {SummonView} from './portal.js?v=20261227zc';
+export {SummonView} from './portal.js?v=20261227zd';
 // ---------------- FONTE DOS DESEJOS (baús 3D Meshy sobre a câmara do tesouro)
 // Fundo tesouro.webp como plano da cena (cover calculado no resize); HTML (placas/painel)
 // fica por cima. Baú x_bau: peça única do Meshy dividida em base+tampa pelo plano da
@@ -108,7 +109,7 @@ export class FonteView{
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227zc',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227zd',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;
