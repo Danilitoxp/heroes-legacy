@@ -1,9 +1,9 @@
 // HUD DE BATALHA: barras, números, retratos com habilidade, chefe.
-import {ic,pic} from './icons.js?v=20261227s';import {RARC,ELEMS} from './heroes.js?v=20261227s';import {thumb,want,THREE,E} from './engine.js?v=20261227s';
+import {ic,pic} from './icons.js?v=20261227t';import {RARC,ELEMS} from './heroes.js?v=20261227t';import {thumb,want,THREE,E} from './engine.js?v=20261227t';
 const v=new THREE.Vector3(),$=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 // foto = render do PRÓPRIO modelo 3D em pose de ataque, fundo transparente
 // (engine.thumbs); o fundo do cartão é CSS e muda por estado. Heróis, inimigos e NPCs.
-const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+const GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // 1x1 transparente VALIDO (o antigo era truncado: imagem quebrada pintava o cartao)
 export const img=(id,big=0)=>(want(id,big),`<img data-th="${id}${big?'!':''}" alt="" src="${thumb(id,big)||GIF}">`);
 export class Hud{
  constructor(el){this.el=el;this.b=[];this.n=[]}

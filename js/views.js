@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227s';
-import {HM} from './moves.js?v=20261227s';
-import {FX,castFX,TEX} from './fx.js?v=20261227s';
-import {Build,box,cyl,sph} from './models.js?v=20261227s';
-import {finish} from './world.js?v=20261227s';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227s';
-import {E,ptH,show} from './engine.js?v=20261227s';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227s';
-import {S} from './progress.js?v=20261227s';
-import {sfx} from './audio.js?v=20261227s';
+import {Char,hasMesh} from './models.js?v=20261227t';
+import {HM} from './moves.js?v=20261227t';
+import {FX,castFX,TEX} from './fx.js?v=20261227t';
+import {Build,box,cyl,sph} from './models.js?v=20261227t';
+import {finish} from './world.js?v=20261227t';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227t';
+import {E,ptH,show} from './engine.js?v=20261227t';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227t';
+import {S} from './progress.js?v=20261227t';
+import {sfx} from './audio.js?v=20261227t';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -19,7 +19,7 @@ export class HubView{
   this.aneis=[0,1].map(()=>{const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:'#ffd35a',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.visible=false;m.renderOrder=5;this.scene.add(m);return m})}
  enter(){}
  sync(){}
- resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(22.5,25*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()}
+ resize(w,h){this.camera.aspect=w/h;const a=w/h;this.camera.fov=30;this.camera.setViewOffset(w,h,0,h*.075,w,h);this.dist=Math.max(26,29*Math.pow(1.9/a,.55));this.camera.updateProjectionMatrix()} // camera mais longe: predios espalhados com respiro, centralizado/de frente
  drag(dx){this.ty=Math.max(-.6,Math.min(.6,this.ty-dx*.003))}
  // toque no predio: raycast em proxies invisiveis alinhados aos props (+ perto do rotulo como reserva)
  alvoEm(px,py){this.camera.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2(px/E.w*2-1,-(py/E.h)*2+1),this.camera);
