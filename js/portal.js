@@ -1,19 +1,19 @@
 // INVOCAÇÃO: santuário flutuante com o portal feito no Blender. Sequência de cinema:
 // braseiros acendem -> anéis giram e juntam luz -> silêncio -> cristal estilhaça -> herói salta do portal.
 import * as THREE from 'three';
-import {Char,Build,ico,toon} from './models.js?v=20261227za';
-import {FX,TEX} from './fx.js?v=20261227za';
-import {sky,finish,rng} from './world.js?v=20261227za';
-import {E,ptH} from './engine.js?v=20261227za';
-import {HERO,RARC} from './heroes.js?v=20261227za';
-import {sfx,somCena} from './audio.js?v=20261227za';
-import P from './m/portal.js?v=20261227za';
+import {Char,Build,ico,toon} from './models.js?v=20261227zb';
+import {FX,TEX} from './fx.js?v=20261227zb';
+import {sky,finish,rng} from './world.js?v=20261227zb';
+import {E,ptH} from './engine.js?v=20261227zb';
+import {HERO,RARC} from './heroes.js?v=20261227zb';
+import {sfx,somCena} from './audio.js?v=20261227zb';
+import P from './m/portal.js?v=20261227zb';
 const V=THREE.Vector3,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const COR=['','#9fb4c8','#5fe08a','#4aa8ff','#c05cff','#ffb52a'],COR2=['','#e8f2ff','#d8ffd8','#d2f0ff','#ffd2ff','#fff2b0'];
 const C0=new V(0,2.45,-2.2),FOGO=[[-3.05,1.62,.6],[3.05,1.62,.6],[-2.75,1.62,-1.75],[2.75,1.62,-1.75]];
 export const T_CARGA=3.3; // segundos até o cristal estourar (casado com som/carga.mp3)
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const geo=o=>{const g=new THREE.BufferGeometry(),p=new Int16Array(u8(o.p).buffer),P3=new Float32Array(p.length);for(let i=0;i<p.length;i++)P3[i]=p[i]/32767*o.s;g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(u8(o.m).buffer),3,true));const c=u8(o.c),C3=new Float32Array(c.length),q=new THREE.Color();for(let i=0;i<c.length;i+=3){q.setRGB(c[i]/255,c[i+1]/255,c[i+2]/255,THREE.SRGBColorSpace);C3[i]=q.r;C3[i+1]=q.g;C3[i+2]=q.b}g.setAttribute('color',new THREE.BufferAttribute(C3,3));const b=u8(o.i).buffer;g.setIndex(new THREE.BufferAttribute(o.w==4?new Uint32Array(b):new Uint16Array(b),1));return g};
+export const geo=o=>{const g=new THREE.BufferGeometry(),p=new Int16Array(u8(o.p).buffer),P3=new Float32Array(p.length);for(let i=0;i<p.length;i++)P3[i]=p[i]/32767*o.s;g.setAttribute('position',new THREE.BufferAttribute(P3,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(u8(o.m).buffer),3,true));const c=u8(o.c),C3=new Float32Array(c.length),q=new THREE.Color();for(let i=0;i<c.length;i+=3){q.setRGB(c[i]/255,c[i+1]/255,c[i+2]/255,THREE.SRGBColorSpace);C3[i]=q.r;C3[i+1]=q.g;C3[i+2]=q.b}g.setAttribute('color',new THREE.BufferAttribute(C3,3));const b=u8(o.i).buffer;g.setIndex(new THREE.BufferAttribute(o.w==4?new Uint32Array(b):new Uint16Array(b),1));return g};
 const RUIDO='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}';
 const sh=(g,u,f,o={})=>{const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:o.normal?THREE.NormalBlending:THREE.AdditiveBlending,vertexShader:'varying vec2 v;varying vec3 w;void main(){v=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'varying vec2 v;varying vec3 w;uniform float t,a;uniform vec3 c,d;'+RUIDO+f}));m.renderOrder=o.ro??2;m.frustumCulled=false;return m};
 export class SummonView{

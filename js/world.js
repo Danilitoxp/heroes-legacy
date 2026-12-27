@@ -1,6 +1,6 @@
 // CENÁRIOS 3D: geometria estática fundida em uma malha por cena, com céu, relevo, ambiente animado e luz própria.
 import * as THREE from 'three';
-import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227za';
+import {Build,toon,sph,cap,cyl,cone,box,tor,lat,oct,ico,ext,shade,prop,PROPS} from './models.js?v=20261227zb';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hash=(x,y)=>{const s=sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -26,7 +26,7 @@ let paint;export function ground(){if(paint)return paint;const n=512,c=document.
  x.lineCap='round';for(let i=0;i<520;i++){const px=r()*n,py=r()*n,a=-1.57+(r()-.5)*1.1,l=5+r()*11;x.globalAlpha=.1+r()*.16;x.strokeStyle=r()<.55?'#fff':'#6f6c7c';x.lineWidth=1+r()*2.2;W(px,py,()=>{x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(Math.cos(a)*l*.5+2,Math.sin(a)*l*.5,Math.cos(a+.3)*l,Math.sin(a+.3)*l);x.stroke()})}
  paint=new THREE.CanvasTexture(c);paint.wrapS=paint.wrapT=THREE.RepeatWrapping;paint.colorSpace=THREE.SRGBColorSpace;paint.anisotropy=8;return paint}
 // solo pintado do hub (solo.webp): textura de grama/terra/pedras; se falhar, fica o canvas procedural
-function soloTex(mat){const im=new Image();im.src=new URL('../solo.webp?v=20261227za',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;tx.needsUpdate=true;mat.map=tx;mat.needsUpdate=true}).catch(()=>{})}
+function soloTex(mat){const im=new Image();im.src=new URL('../solo.webp?v=20261227zb',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;tx.needsUpdate=true;mat.map=tx;mat.needsUpdate=true}).catch(()=>{})}
 export function terrain(o){const g=new THREE.PlaneGeometry(o.w||52,o.d||60,o.sx||90,o.sz||104).rotateX(-PI/2),P=g.attributes.position,n=P.count,col=new Float32Array(n*3),c=new THREE.Color(),[A,B,C,D]=o.cols.map(x=>new THREE.Color(x));
  // com solo pintado, as cores por vertice viram TINT frio de entardecer (a cor vem da textura):
  // caminho clareia so em parte (a textura aparece), paredao da ilha vira terra
@@ -73,7 +73,7 @@ export function hubWorld(){const s=new THREE.Scene(),r=rng(5),ticks=[];const T={
  // DOBRO de arco (2,44 rad) e de altura (120,8) com repeticao ESPELHADA: fora do quadro central
  // a imagem continua espelhada (ceu/ilhas/nevoa), sem esticar e sem nunca mostrar borda/faixa,
  // em qualquer paisagem (19.5:9 ou mais largo) e mesmo no parallax maximo do arraste.
- {const im=new Image();im.src=new URL('../fundo.webp?v=20261227za',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.MirroredRepeatWrapping;tx.repeat.set(-2,2);tx.offset.set(.5,-.5);tx.anisotropy=8;tx.needsUpdate=true;const bg=new THREE.Mesh(new THREE.CylinderGeometry(88,88,120.8,96,1,true,Math.PI-1.22,2.44),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide,fog:false,depthWrite:false}));bg.position.y=-14.5;bg.renderOrder=-9;bg.frustumCulled=false;s.add(bg);ticks.push(t=>bg.rotation.y=sin(t*.03)*.008)}).catch(()=>{})}
+ {const im=new Image();im.src=new URL('../fundo.webp?v=20261227zb',import.meta.url).href;im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.MirroredRepeatWrapping;tx.repeat.set(-2,2);tx.offset.set(.5,-.5);tx.anisotropy=8;tx.needsUpdate=true;const bg=new THREE.Mesh(new THREE.CylinderGeometry(88,88,120.8,96,1,true,Math.PI-1.22,2.44),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide,fog:false,depthWrite:false}));bg.position.y=-14.5;bg.renderOrder=-9;bg.frustumCulled=false;s.add(bg);ticks.push(t=>bg.rotation.y=sin(t*.03)*.008)}).catch(()=>{})}
  // halo de nevoa bem suave ao redor da ilha, so para casar o chao 3D com a nevoa da imagem
  {const mist=new THREE.Mesh(new THREE.PlaneGeometry(84,44).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color('#d7e7f7')}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;varying vec2 v;void main(){float d=length((v-.5)*vec2(2.,2.35));float a=smoothstep(.58,.98,d)*(1.-smoothstep(.98,1.28,d))*.34;gl_FragColor=vec4(c,a);}'}));mist.position.set(0,-2.15,-1);mist.renderOrder=-1;s.add(mist)}
  const alvos={};const alvo=(id,obj,x,z,raio,altura,ringY=.14,seguir=null)=>{const proxy=new THREE.Mesh(new THREE.CylinderGeometry(raio,raio,altura,10),new THREE.MeshBasicMaterial({visible:false}));proxy.position.set(x,seguir?6.6:altura/2,z);proxy.userData.poi=id;s.add(proxy);alvos[id]={id,obj,x,z,raio,ringY,seguir,proxy,baseScale:obj?obj.scale.clone():null,baseY:obj?obj.position.y:0}};

@@ -1,16 +1,18 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227za';
-import {HM} from './moves.js?v=20261227za';
-import {FX,castFX,TEX} from './fx.js?v=20261227za';
-import {Build,box,cyl,sph} from './models.js?v=20261227za';
-import {finish} from './world.js?v=20261227za';
-import {battleWorld} from './arena.js?v=20261227za';
-import {hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227za';
-import {E,ptH,show} from './engine.js?v=20261227za';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227za';
-import {S} from './progress.js?v=20261227za';
-import {sfx,somCena} from './audio.js?v=20261227za';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227zb';
+import {HM} from './moves.js?v=20261227zb';
+import {FX,castFX,TEX} from './fx.js?v=20261227zb';
+import {Build,box,cyl,sph} from './models.js?v=20261227zb';
+import {finish} from './world.js?v=20261227zb';
+import PEDESTAL from './m/pedestal.js?v=20261227zb';
+import {geo} from './portal.js?v=20261227zb';
+import {battleWorld} from './arena.js?v=20261227zb';
+import {hubWorld,stageWorld,lights,HUBPOI} from './world.js?v=20261227zb';
+import {E,ptH,show} from './engine.js?v=20261227zb';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227zb';
+import {S} from './progress.js?v=20261227zb';
+import {sfx,somCena} from './audio.js?v=20261227zb';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -63,16 +65,27 @@ export class HubView{
   this.fx.update(dt,ptH());this.camera.updateMatrixWorld();for(const q of this.poi){const el=this.labels.get(q.id);if(!el)continue;tmp.copy(q.v).project(this.camera);const hw=(el._w||=el.offsetWidth/2),x=Math.max(hw+4,Math.min(E.w-hw-4,(tmp.x*.5+.5)*E.w)),yy=Math.max(56,Math.min(E.h-64,(-tmp.y*.5+.5)*E.h));el.style.transform=`translate(${x-hw}px,${yy}px)`}}
 }
 // ---------------- HERÓI
+// Ficha do herói: a cena é desenhada só dentro da janela do painel (.fJan); em volta fica o fundo escurecido.
 export class HeroView{
- constructor(){const w=stageWorld('hero');this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(30,.5,.5,120);this.fx=new FX(this.scene);this.rot=-.3;this.vr=0;this.shift=.255}
- set(id,skin){if(this.c)this.c.dispose();this.id=id;this.c=new Char(defOf(id),{skin});this.scene.add(this.c.root);this.rot=-.3;this.fx.clear();this.fx.ambient(ELEMS[defOf(id).e]?.c||'#fff',[2.4,3.5,4],1.4);this.fx.ring(0,0,1.6,ELEMS[defOf(id).e]?.c||'#fff',.7);this.nx=5}
- resize(w,h){this.camera.aspect=w/h;this.camera.setViewOffset(w,h,w*this.shift,0,w,h);this.camera.updateProjectionMatrix()}
+ constructor(){const s=this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(30,1,.5,60);
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),r=g.createRadialGradient(128,128,8,128,128,165);r.addColorStop(0,'#d9782a');r.addColorStop(.42,'#7a3c18');r.addColorStop(1,'#23110a');g.fillStyle=r;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;s.background=t;
+  lights(s,{hemi:['#fff0e0','#6a4a5a',1.75],dl:['#fff0d6',2.7]},{r:4,pos:[-3,6,5]});const k=new THREE.DirectionalLight('#ffa050',1.5);k.position.set(2,3,-5);s.add(k);
+  const uB={value:.95},m=o=>{const x=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,...o});x.onBeforeCompile=q=>{q.uniforms.uB=uB;q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=outgoingLight*.45+vColor.rgb*uB;\n#include <opaque_fragment>').replace('void main() {','uniform float uB;\nvoid main() {')};return x};
+  this.ped=new THREE.Group();this.ped.scale.set(.8,.8,.8);this.ped.position.y=-.01;for(const[k,o]of[['pedra',{}],['ouro',{roughness:.35,metalness:.5}]]){const x=new THREE.Mesh(geo(PEDESTAL[k]),m(o));x.receiveShadow=true;this.ped.add(x)}this.joia=new THREE.MeshBasicMaterial({color:'#7fe0ff'});this.ped.add(new THREE.Mesh(geo(PEDESTAL.joia),this.joia));s.add(this.ped);
+  this.bg=new THREE.Scene();new THREE.TextureLoader().load('ui/fundo-escuro.webp?v=20261227zb',x=>{x.colorSpace=THREE.SRGBColorSpace;this.bg.background=this.tx=x;this.cobre()});this.bg.background=new THREE.Color('#1a1220');
+  this.fx=new FX(s);this.rot=-.3;this.vr=0;this.n=0}
+ set(id,skin){if(this.c)this.c.dispose();this.id=id;const d=defOf(id),cor=ELEMS[d.e]?.c||'#fff';this.c=new Char(d,{skin});this.scene.add(this.c.root);this.rot=-.3;this.fx.clear();this.fx.ambient(cor,[2.4,3.5,4],1.2);this.fx.ring(0,0,1.5,cor,.7);this.joia.color.set(cor);this.nx=5}
+ cobre(){const x=this.tx;if(!x||!this.w)return;const a=this.w/this.h,b=16/9;x.repeat.set(Math.min(1,a/b),Math.min(1,b/a));x.offset.set((1-x.repeat.x)/2,(1-x.repeat.y)/2)}
+ resize(w,h){this.w=w;this.h=h;this.n=0;this.cobre()}
+ // posição da janela em fração da tela: não depende do giro nem da escala
+ medir(){const e=document.querySelector('.fJan'),u=document.querySelector('#ui');if(!e)return;let x=0,y=0;for(let n=e;n&&n!=u;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}const W=u.clientWidth,H=u.clientHeight;this.j=[x/W,y/H,e.offsetWidth/W,e.offsetHeight/H]}
  drag(dx){this.rot+=dx*.012;this.vr=dx*.012}
  act(){const c=this.c;if(c.st=='win')c.st='idle';if(c.st!='idle')return;const k=(this.k=((this.k||0)+1)%3);if(k==1){c.play('ult',1.25);sfx('ult');setTimeout(()=>{if(this.c==c&&E.cur==this)castFX(this.fx,c.def.ult?.fx,{x:0,z:0,side:0},[{x:0,z:1}],ELEMS[c.def.e].c)},620)}else if(k==2)c.play('win');else{c.play('attack',.7);sfx('shot')}this.nx=6}
- update(dt){this.w.tick(E.time);this.rot+=this.vr*.9;this.vr*=.88;const c=this.c;if(c){c.root.rotation.y=this.rot;if(c.st=='win'&&c.at>2.2)c.st='idle';this.nx-=dt;if(this.nx<0){this.nx=7;c.play('attack',.8)}c.update(dt);const h=c.height;const D=Math.max(6,h*3.05);this.camera.position.set(0,h*.62+.5,D);this.camera.lookAt(0,h*.5+.06,0)}this.fx.update(dt,ptH())}
+ update(dt){this.rot+=this.vr*.9;this.vr*=.88;const c=this.c;if(c){c.root.rotation.y=this.rot;if(c.st=='win'&&c.at>2.2)c.st='idle';this.nx-=dt;if(this.nx<0){this.nx=7;c.play('attack',.8)}c.update(dt);const h=Math.max(1.7,c.height),D=Math.max(5.7,h*2.75);this.camera.position.set(0,h*.5+D*.3,D*.95);this.camera.lookAt(0,h*.5-.13,0);this.camera.updateMatrixWorld()}this.fx.update(dt,ptH())}
+ render(R){if(this.n--<=0){this.n=12;this.medir()}const z=R.getSize(this.z||=new THREE.Vector2()),W=z.x,H=z.y;R.setScissorTest(false);R.setViewport(0,0,W,H);R.render(this.bg,this.camera);const j=this.j;if(j){const x=j[0]*W,w=j[2]*W,h=j[3]*H,y=H-j[1]*H-h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();R.setScissorTest(true);R.setScissor(x,y,w,h);R.setViewport(x,y,w,h);R.render(this.scene,this.camera)}R.setScissorTest(false);R.setViewport(0,0,W,H)}
 }
 // ---------------- INVOCAÇÃO
-export {SummonView} from './portal.js?v=20261227za';
+export {SummonView} from './portal.js?v=20261227zb';
 // ---------------- FONTE DOS DESEJOS (baús 3D Meshy sobre a câmara do tesouro)
 // Fundo tesouro.webp como plano da cena (cover calculado no resize); HTML (placas/painel)
 // fica por cima. Baú x_bau: peça única do Meshy dividida em base+tampa pelo plano da
@@ -89,7 +102,7 @@ export class FonteView{
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227za',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227zb',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;

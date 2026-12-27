@@ -1,5 +1,5 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227za';
+import {ELEMS} from './heroes.js?v=20261227zb';
 // formação espalhada em diagonal (frente 0-1, trás 2-4): aliados à esquerda da tela,
 // inimigos espelhados à direita; x = profundidade, z = eixo entre as equipes
 const SLOT=[[-1.5,2.3],[1.5,2.5],[-2.9,4.7],[0,5.2],[2.9,4.8]];
