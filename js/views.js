@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227u';
-import {HM} from './moves.js?v=20261227u';
-import {FX,castFX,TEX} from './fx.js?v=20261227u';
-import {Build,box,cyl,sph} from './models.js?v=20261227u';
-import {finish} from './world.js?v=20261227u';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227u';
-import {E,ptH,show} from './engine.js?v=20261227u';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227u';
-import {S} from './progress.js?v=20261227u';
-import {sfx} from './audio.js?v=20261227u';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227v';
+import {HM} from './moves.js?v=20261227v';
+import {FX,castFX,TEX} from './fx.js?v=20261227v';
+import {Build,box,cyl,sph} from './models.js?v=20261227v';
+import {finish} from './world.js?v=20261227v';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227v';
+import {E,ptH,show} from './engine.js?v=20261227v';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227v';
+import {S} from './progress.js?v=20261227v';
+import {sfx} from './audio.js?v=20261227v';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -82,6 +82,98 @@ export class SummonView{
  update(dt){this.w.tick(E.time);this.a+=dt;this.cr.rotation.y=this.a*1.1;this.cr.position.y=1.5+Math.sin(this.a*1.6)*.1;this.z+=(1-this.z)*dt*1.4;this.shake=Math.max(0,this.shake-dt*.6);const s=this.shake;if(this.c){if(this.gs<1){this.gs=Math.min(1,this.gs+dt*4.5);this.c.root.scale.setScalar(this.c.base*(this.gs*(2-this.gs))*1)}this.c.update(dt);if(Math.random()<dt*14)this.fx.part((Math.random()-.5)*2.4,0,(Math.random()-.5)*2.4,{c:RARC[this.c.def.r],vy:1.5+Math.random()*2,l:1.2,s:.2})}
   this.camera.position.set(Math.sin(this.a*.2)*.7+(Math.random()-.5)*s,2.3+(Math.random()-.5)*s,this.dist*this.z);this.camera.lookAt(0,1.0,0);{const q=this.c?.2:0;this.of=(this.of||0)+(q-(this.of||0))*Math.min(1,dt*6);this.camera.setViewOffset(this.vw,this.vh,this.vw*this.of,0,this.vw,this.vh)}this.fx.update(dt,ptH())}
 }
+
+// ---------------- FONTE DOS DESEJOS (baús 3D Meshy sobre a câmara do tesouro)
+// Fundo tesouro.webp como plano da cena (cover calculado no resize); HTML (placas/painel)
+// fica por cima. Baú x_bau: peça única do Meshy dividida em base+tampa pelo plano da
+// emenda (y=0.835 no modelo normalizado: largura 2, altura 1.439, prof 1.449) — a tampa
+// gira na dobradiça traseira. Triângulos que cruzam a emenda vão p/ o lado do centróide;
+// o brilho interno + flash escondem o serrilhado. Sem x_bau carregado: ok=false e a tela
+// volta aos baús em imagem (fallback no main).
+const BAU_TAMPA=.835;
+export class FonteView{
+ constructor(){this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,.5,.5,80);this.fx=new FX(this.scene);this.fx.ambient('#ffd35a',[7,3.4,3],.8);this.ok=false;this.built=false;this.t=0;this.ab=null;this.modo='diamantes';
+  this.scene.add(new THREE.HemisphereLight('#fff3d6','#4a2c50',1.9));
+  const dl=new THREE.DirectionalLight('#ffe9b8',2.4);dl.position.set(-3,6,7);this.scene.add(dl);
+  this.luz=new THREE.PointLight('#ffd35a',0,9,1.6);this.luz.position.set(0,2,2.2);this.scene.add(this.luz);
+  // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
+  this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
+  this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227v',import.meta.url).href;
+  im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
+  this.baus=[]}
+ garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;
+  // divide a malha em base/tampa pelo centróide do triângulo (atributos compartilhados)
+  const pos=p.g.attributes.position,idx=p.g.index.array,base=[],tampa=[];
+  for(let i=0;i<idx.length;i+=3){const cy=(pos.getY(idx[i])+pos.getY(idx[i+1])+pos.getY(idx[i+2]))/3;(cy>BAU_TAMPA?tampa:base).push(idx[i],idx[i+1],idx[i+2])}
+  const geoDe=l=>{const g=p.g.clone();g.setIndex(l);return g},gBase=geoDe(base),gTampa=geoDe(tampa);
+  for(let i=0;i<4;i++){const raro=i==3,g=new THREE.Group();
+   const mat=toon({map:p.t,vertexColors:false,rim:.35});mat.side=THREE.DoubleSide;
+   if(raro){mat.userData.u.uTint.value.set('#e0b8ff');mat.userData.u.uHue.value=4.2}
+   const mb=new THREE.Mesh(gBase,mat);mb.userData.keep=1;g.add(mb);
+   const piv=new THREE.Group();piv.position.set(0,BAU_TAMPA,-.66);
+   const mt=new THREE.Mesh(gTampa,mat);mt.userData.keep=1;mt.position.set(0,-BAU_TAMPA,.66);piv.add(mt);g.add(piv);
+   // brilho interno (aparece quando a tampa abre) + sombra/glow no chão
+   const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.15).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:raro?'#e6b8ff':'#ffe9a8',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+   glow.position.y=BAU_TAMPA+.02;glow.renderOrder=3;g.add(glow);
+   const sombra=new THREE.Mesh(new THREE.CircleGeometry(1.05,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.34,depthWrite:false}));
+   sombra.position.y=-.14;sombra.scale.set(1.15,1,.62);g.add(sombra);
+   const anel=new THREE.Mesh(new THREE.RingGeometry(.92,1.04,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:raro?'#c86aff':'#ffd35a',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+   anel.position.y=-.12;anel.scale.set(1.15,1,.62);g.add(anel);
+   g.scale.setScalar(.88);this.scene.add(g);
+   this.baus.push({g,piv,mat,glow,sombra,anel,raro,x:0,fase:i*1.37})}
+  this.built=true;this.ok=true;this.reset();if(this.vw)this.resize(this.vw,this.vh);return true}
+ enter(){this.garantir();this.reset()}
+ leave(){if(this.ab)this.pular()}
+ reset(){this.ab=null;this.luz.intensity=0;for(const b of this.baus){b.g.visible=true;b.piv.rotation.x=0;b.glow.material.opacity=0;b.mat.userData.u.uFlash.value=0;b.g.scale.setScalar(.88);b.g.position.y=.82;b.g.rotation.set(0,0,0)}}
+ resize(w,h){this.vw=w;this.vh=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+  const dist=7.5,tanV=Math.tan(this.camera.fov*Math.PI/360),tanH=tanV*w/h;
+  // centros das colunas do grid .baus (min(780px,92%), gap 18) em fração da largura
+  const gw=Math.min(780,w*.92),col=(gw-54)/4,x0=(w-gw)/2;
+  this.baus.forEach((b,i)=>{const fx=(x0+col*(i+.5)+18*i)/w;b.x=(fx*2-1)*tanH*dist;b.g.position.x=b.x});
+  // centro vertical do baú alinhado ao centro do espaço do grid (top 104 + 54; telas baixas 88+39)
+  const cy=h<=360?127:158,ndcY=1-2*cy/h,centroY=.82+.88*1.439/2;
+  this.camY=centroY-ndcY*tanV*dist;this.dist=dist;
+  // fundo cover: plano em z=-7 cobre a tela; textura recortada como background-size:cover
+  const bd=dist+7,bh=2*tanV*bd*1.07,bw=bh*w/h;this.bg.scale.set(bw,bh,1);this.bg.position.y=this.camY;
+  if(this.bgTex){const ia=1920/1080,sa=w/h,tx=this.bgTex;tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;
+   if(sa>ia){tx.repeat.set(1,ia/sa);tx.offset.set(0,(1-ia/sa)/2)}else{tx.repeat.set(sa/ia,1);tx.offset.set((1-sa/ia)/2,0)}tx.needsUpdate=true}}
+ // abertura: treme -> tampa abre com flash/partículas -> baú some em luz. Pulável.
+ abrir(indices,cor='#ffd35a'){if(!this.ok)return Promise.resolve();this.reset();
+  return new Promise(done=>{this.ab={t:0,dur:indices.length>1?2.3:1.9,indices,cor,done,pop:new Set()};sfx('charge')})}
+ pular(){if(!this.ab)return;const{done}=this.ab;this.ab=null;this.luz.intensity=0;for(const b of this.baus){b.g.visible=false}done?.()}
+ update(dt){this.t+=dt;const t=this.t,ab=this.ab;
+  if(ab){ab.t+=dt;const k=ab.t/ab.dur;
+   ab.indices.forEach((bi,j)=>{const b=this.baus[bi];if(!b)return;const lt=Math.max(0,ab.t-j*.18); // tempo local (10x escalonado)
+    const treme=Math.min(1,lt/.55),abre=Math.max(0,Math.min(1,(lt-.55)/.45)),some=Math.max(0,Math.min(1,(lt-1.35)/.45));
+    if(lt<.55){const a=.02+.09*treme;b.g.position.x=b.x+(Math.random()-.5)*a;b.g.position.y=.82+Math.abs(Math.sin(lt*26))*.05*treme;b.g.rotation.z=(Math.random()-.5)*.14*treme;b.g.rotation.y=Math.sin(lt*20)*.1*treme;
+     if(Math.random()<dt*22)this.fx.part(b.x+(Math.random()-.5)*1.6,1.5+Math.random()*.6,.6,{c:ab.cor,vy:1.2,l:.6,s:.2})}
+    else{b.g.position.x=b.x;b.g.rotation.z=0;
+     const e=1-Math.pow(1-abre,3),back=e+Math.sin(Math.min(1,abre)*Math.PI)*.12;
+     b.piv.rotation.x=-1.85*back;b.glow.material.opacity=.95*abre*(1-some);
+     b.g.position.y=.82+Math.sin(Math.min(1,abre)*Math.PI)*.34-some*.5;
+     b.g.rotation.y=Math.sin(Math.min(1,abre)*Math.PI)*.22;
+     b.g.scale.setScalar(.88*(1+.14*Math.sin(Math.min(1,abre)*Math.PI))*(1-some*.92));
+     b.mat.userData.u.uFlash.value=Math.max(0,Math.sin(Math.min(1,abre)*Math.PI))*.55+some*.6;
+     if(abre>0&&!ab.pop.has(bi)){ab.pop.add(bi);sfx('boom');sfx('brk');
+      this.luz.position.set(b.x,2.1,2.2);this.luz.color.set(ab.cor);
+      this.fx.burst(b.x,1.75,.5,[ab.cor,'#ffd35a','#fff6d8'],46,4.6,{up:3.4,g:6,s:.3});
+      this.fx.pillar(b.x,0,.85,5.5,ab.cor,.8);this.fx.ring(b.x,0,1.7,ab.cor,.65,.68);
+      this.fx.orb(b.x,1.8,.5,1.5,ab.cor,.5)}
+     if(abre>0&&some<1&&Math.random()<dt*46)this.fx.part(b.x+(Math.random()-.5)*1.3,1.6,.45,{c:Math.random()<.5?ab.cor:'#ffd35a',vy:2.2+Math.random()*1.8,vx:(Math.random()-.5)*1.6,g:4.5,l:.85,s:.26});
+     if(some>=1)b.g.visible=false}});
+   this.luz.intensity=ab.pop.size?26*(1-k)+6:0;
+   if(k>=1){const{done}=ab;this.ab=null;this.luz.intensity=0;done?.()}}
+  if(ab)for(const b of this.baus)if(!ab.indices.includes(this.baus.indexOf(b))){b.g.position.set(b.x,.82+Math.sin(t*1.7+b.fase)*.075,0);b.g.rotation.y=Math.sin(t*.85+b.fase)*.34}
+  else for(const b of this.baus){const bob=Math.sin(t*1.7+b.fase)*.075;
+   b.g.position.set(b.x,.82+bob,0);b.g.rotation.y=Math.sin(t*.85+b.fase)*.34;b.g.rotation.z=Math.sin(t*1.3+b.fase)*.025;
+   b.sombra.material.opacity=.34-bob*.9;b.sombra.scale.set(1.15-bob*.5,1,.62-bob*.3);
+   b.anel.material.opacity=(b.raro?.62:.42)+Math.sin(t*2.6+b.fase)*.18;
+   if(Math.random()<dt*(b.raro?7:3.2))this.fx.part(b.x+(Math.random()-.5)*1.7,.9+Math.random()*1.1,.55,{c:b.raro?'#e6b8ff':'#ffd35a',vy:.55,l:1.1,s:.16,a:.9})}
+  this.camera.position.set(Math.sin(t*.24)*.22,(this.camY??1.1)+Math.sin(t*.4)*.05,this.dist||7.5);
+  this.camera.lookAt(0,this.camY??1.1,0);this.fx.update(dt,ptH())}
+}
+
 // ---------------- BATALHA
 export class BattleView{
  constructor(sim,world,hud){this.sim=sim;this.hud=hud;const w=battleWorld(world);this.w=w;this.scene=w.scene;this.camera=new THREE.PerspectiveCamera(30,2,1,140);this.fx=new FX(this.scene);this.fx.cam=this.camera;this.cine=[];this.loot=[];this.hs=0;this.hold=0;this.dk=0;
