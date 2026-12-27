@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh} from './models.js?v=20261227f';
-import {HM} from './moves.js?v=20261227f';
-import {FX,castFX,TEX} from './fx.js?v=20261227f';
-import {Build,box,cyl,sph} from './models.js?v=20261227f';
-import {finish} from './world.js?v=20261227f';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227f';
-import {E,ptH,show} from './engine.js?v=20261227f';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227f';
-import {S} from './progress.js?v=20261227f';
-import {sfx} from './audio.js?v=20261227f';
+import {Char,hasMesh} from './models.js?v=20261227g';
+import {HM} from './moves.js?v=20261227g';
+import {FX,castFX,TEX} from './fx.js?v=20261227g';
+import {Build,box,cyl,sph} from './models.js?v=20261227g';
+import {finish} from './world.js?v=20261227g';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227g';
+import {E,ptH,show} from './engine.js?v=20261227g';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227g';
+import {S} from './progress.js?v=20261227g';
+import {sfx} from './audio.js?v=20261227g';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
