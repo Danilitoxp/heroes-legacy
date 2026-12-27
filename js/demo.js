@@ -1,11 +1,11 @@
 // DEMONSTRAÇÃO DE HABILIDADES: a arena da batalha com o herói e alvos de treino, repetindo um golpe.
 import * as THREE from 'three';
-import {Sim} from './sim.js?v=20261227zl';
-import {BattleView} from './views.js?v=20261227zl';
-import {HERO} from './heroes.js?v=20261227zl';
-import {WORLDS} from './campaign.js?v=20261227zl';
-import {silencia} from './audio.js?v=20261227zl';
-import * as P from './progress.js?v=20261227zl';
+import {Sim} from './sim.js?v=20261227zm';
+import {BattleView} from './views.js?v=20261227zm';
+import {HERO} from './heroes.js?v=20261227zm';
+import {WORLDS} from './campaign.js?v=20261227zm';
+import {silencia} from './audio.js?v=20261227zm';
+import * as P from './progress.js?v=20261227zm';
 const ALI=['allies','ally','me'],DUR={u:4.6,t:3.7,b:3.9,p:4};
 class Treino extends Sim{
  constructor(id,k,w){const h=HERO[id],fx=k=='u'?h.ult.fxs:k=='t'?h.tec.fxs:k=='b'?h.tec2.fxs:[],aj=fx.some(f=>ALI.includes(f.a)&&f.a!='me')||k=='p'&&/aura|heal/.test(h.pas[0].p),par=['bento','pipa','grumo'].filter(i=>i!=id).slice(0,2),fo=WORLDS[w].foes;

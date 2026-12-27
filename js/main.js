@@ -1,20 +1,20 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227zl';
-import {E,show,want,thumb} from './engine.js?v=20261227zl';
-import {ic,pic} from './icons.js?v=20261227zl';
-import {DemoView} from './demo.js?v=20261227zl';
-import {Hud,img} from './hud.js?v=20261227zl';
-import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227zl';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,glifo,glifoP,MESHY,CENARIO} from './heroes.js?v=20261227zl';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227zl';
-import {TorreView,ArenaView,TitaView,pecasDe} from './salas.js?v=20261227zl';
-import {loadMesh,loadProp,loadBicho,temBicho,hasMesh as temMesh} from './models.js?v=20261227zl';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227zl';
-import * as P from './progress.js?v=20261227zl';
-import {S} from './progress.js?v=20261227zl';
-import * as R from './runas.js?v=20261227zl';
-import {Sim} from './sim.js?v=20261227zl';
-import {fala,carregaVoz,sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227zl';
+import * as E0 from './engine.js?v=20261227zm';
+import {E,show,want,thumb} from './engine.js?v=20261227zm';
+import {ic,pic} from './icons.js?v=20261227zm';
+import {DemoView} from './demo.js?v=20261227zm';
+import {Hud,img} from './hud.js?v=20261227zm';
+import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227zm';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,glifo,glifoP,MESHY,CENARIO} from './heroes.js?v=20261227zm';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227zm';
+import {TorreView,ArenaView,TitaView,pecasDe} from './salas.js?v=20261227zm';
+import {loadMesh,loadProp,loadBicho,temBicho,hasMesh as temMesh} from './models.js?v=20261227zm';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227zm';
+import * as P from './progress.js?v=20261227zm';
+import {S} from './progress.js?v=20261227zm';
+import * as R from './runas.js?v=20261227zm';
+import {Sim} from './sim.js?v=20261227zm';
+import {fala,carregaVoz,sfx,unlock,music,setAudio,carregarSons,pararCena} from './audio.js?v=20261227zm';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -29,7 +29,7 @@ const stars=(n,m=5)=>`<span class="s stars">${Array.from({length:Math.max(n,m)},
 const heroCard=(id,a,o={})=>{const h=HERO[id],own=S.heroes[id];return `<button class="hc ${own||o.any?'':'no'} ${o.sel?'sel':''}" style="--c:${RARC[h.r]}" data-a="${a}" aria-label="${h.n}, ${RAR[h.r]}">${img(id)}<span class="l">${own&&!o.any?'Nv'+own.lv:''}</span><span class="e">${ic(h.e)}</span>${stars(own&&!o.any?P.starOf(id):h.r,0)}<span class="n${h.n.length>9?' longo':''}">${h.n}</span>${own||o.any?'':'<span class="lk">'+ic('lock')+'</span>'}${o.dot?'<span class="d"></span>':''}</button>`};
 const gearCard=(g,a)=>`<button class="gi" style="--c:${RARC[g.r]}" data-a="${a}" aria-label="${P.SLOTS[g.s]} ${RAR[g.r]}">${uic(`it${g.s}-${g.r}`)}${g.e?`<span class="p">+${g.e}</span>`:''}<span class="q">Nv ${g.p}</span>${g.by?img(g.by):''}</button>`;
 // peças pintadas da tela de heróis (ui/*.webp, modeladas no Blender)
-const uic=n=>`<img class="uic" src="ui/${n}.webp?v=20261227zl" alt="" draggable="false">`;
+const uic=n=>`<img class="uic" src="ui/${n}.webp?v=20261227zm" alt="" draggable="false">`;
 // vaga hexagonal: item com a cor da raridade; "+" verde = há item livre na bolsa; "+" âmbar = ainda não tem
 const vaga=(id,i,gr)=>{const g=S.gear.find(x=>x.id==S.heroes[id].eq[i]),liv=!g&&S.gear.some(x=>x.s==i&&!x.by);return `<span class="hx ${g?'':'vz'}">${uic('hex'+(g?g.r:0))}${g?uic(`it${i}-${g.r}`):gr?uic(`it${i}-1`):''}${g?(gr&&g.e?`<b>+${g.e}</b>`:''):liv?'<i></i>':''}</span>`};
 const runa=(r,q='')=>`<span class="hx rn">${uic('hex'+R.cor(r))}${uic('g-'+R.tipo(r).k)}${q!==''?`<b>${q}</b>`:''}</span>`;
@@ -269,7 +269,7 @@ function itemBox(gid,hero){const g=S.gear.find(x=>x.id==gid);if(!g)return close(
 // ---------- ações
 const A={
  go:n=>go(n),menu(){menuAberto=!menuAberto;const m=q('#menuLateral');if(m){m.classList.toggle('aberto',menuAberto);const b=m.querySelector('.menuSeta');b.setAttribute('aria-expanded',menuAberto);b.setAttribute('aria-label',menuAberto?'Fechar menu':'Abrir menu')}},back(){sfx('tap');const h=hist.pop();if(!h||h.n=='hub')return home();cur=h;SC[h.n](h.arg);const l=ui.querySelector('.lRol');if(l&&h.y)l.scrollTop=h.y},close(){close();if(cur.n!='hub'||!battle)re();if(subiu&&!md.firstChild)nivelBox()},nada(){},
- perfil(){modal(`<h2>Guardião</h2><label class="mut" for="pname">Seu nome</label><input class="tx" id="pname" maxlength="14" value="${esc(S.name)}"><div class="st" style="margin:12px 0;text-align:left"><div>Nível<b>${S.lv}</b></div><div>Heróis<b>${Object.keys(S.heroes).length}/26</b></div><div>Fases<b>${S.prog}/250</b></div><div>Vitórias<b>${S.st.wins}</b></div></div><div class="pb" style="margin-bottom:14px"><b style="width:${Math.min(100,S.xp/P.xpNeed(S.lv)*100)}%"></b><span>${S.xp}/${P.xpNeed(S.lv)} de experiência</span></div><div class="row" style="margin-bottom:8px">${[['mus','Música'],['snd','Sons'],['voz','Vozes'],['hq','Sombras']].map(([k,n])=>`<button class="btn t s f ${(S.set[k]??1)?'':'off'}" data-a="cfg:${k}">${n}<br>${(S.set[k]??1)?'ligado':'desligado'}</button>`).join('')}</div>${fsOk()?'<button class="btn t s w" data-a="cheia">Tela cheia</button>':''}<p class="mut" style="margin:8px 0 12px">${saveMsg}</p><button class="btn g w" data-a="salvarnome">Pronto</button>`)},
+ perfil(){modal(`<h2>Guardião</h2><label class="mut" for="pname">Seu nome</label><input class="tx" id="pname" maxlength="14" value="${esc(S.name)}"><div class="st" style="margin:12px 0;text-align:left"><div>Nível<b>${S.lv}</b></div><div>Heróis<b>${Object.keys(S.heroes).length}/26</b></div><div>Fases<b>${S.prog}/250</b></div><div>Vitórias<b>${S.st.wins}</b></div></div><div class="pb" style="margin-bottom:14px"><b style="width:${Math.min(100,S.xp/P.xpNeed(S.lv)*100)}%"></b><span>${S.xp}/${P.xpNeed(S.lv)} de experiência</span></div><div class="row" style="margin-bottom:8px">${[['mus','Música'],['snd','Sons'],['voz','Vozes'],['hq','Full HD']].map(([k,n])=>`<button class="btn t s f ${(S.set[k]??1)?'':'off'}" data-a="cfg:${k}">${n}<br>${(S.set[k]??1)?'ligado':'desligado'}</button>`).join('')}</div>${fsOk()?'<button class="btn t s w" data-a="cheia">Tela cheia</button>':''}<p class="mut" style="margin:8px 0 12px">${saveMsg}</p><button class="btn g w" data-a="salvarnome">Pronto</button>`)},
  cheia(){full()},
  cfg(k){S.set[k]=(S.set[k]??1)?0:1;if(k=='hq')E0.quality(S.set.hq);setAudio(S.set);P.save();A.perfil()},
  salvarnome(){const v=q('#pname').value.trim();if(v)S.name=v.slice(0,14);P.save();close();re()},
@@ -357,12 +357,12 @@ const bichos=async l=>{for(const id of new Set(l))if(ENEMIES[id]&&!temBicho(id))
 const daLuta=c=>[...new Set(c.waves.flat().flatMap(e=>[e.def.id,e.minion?.def.id]))].filter(i=>i&&ENEMIES[i]&&!temBicho(i));
 const meshes=async l=>{for(const id of l)try{await loadMesh(id);E0.redo(id);if(cur.n=='hub'&&!battle&&hub&&E.cur==hub)hub.sync()}catch(e){console.warn('modelo',id,e.message)}};
 let hubReconstruir=0;const propAtrasado=()=>{if(!hub||battle||cur.n!='hub')return;clearTimeout(hubReconstruir);hubReconstruir=setTimeout(()=>{if(battle||cur.n!='hub')return;hub=new HubView();show(hub);SC.hub()},350)};
-async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),()=>loadProp('x_bau'),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)));await Promise.race([bichos(TODOS().slice(0,8)),new Promise(r=>setTimeout(r,9000))]);bichos(TODOS())}bar(80);await nap();hub=new HubView();
+async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.fhd){S.set.fhd=1;S.set.hq=1}if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),()=>loadProp('x_bau'),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)));await Promise.race([bichos(TODOS().slice(0,8)),new Promise(r=>setTimeout(r,9000))]);bichos(TODOS())}bar(80);await nap();hub=new HubView();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub?.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);S.team.filter(Boolean).forEach(id=>E0.want(id));show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227zl" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227zm" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 // adianta as peças da tela de heróis para ela abrir pronta
-setTimeout(()=>['fundo-escuro','quadro','moldura','cartao','pedra','engrenagem','seta','fechar','divisor',...[0,1,2,3,4,5].map(i=>'hex'+i),...['garra','broto','casco','olho','brasa','raiz'].map(i=>'g-'+i),'hex6','auto','emblema','conta','play',...['golpe','area','linha','cura','escudo','chama','gelo','veneno','raio','olho','coracao','subir'].map(i=>'h-'+i),...['runas','atributos','poderes','itens','trajes','historia'].map(i=>'i-'+i),...Object.keys(CLASSES).map(i=>'c-'+i)].forEach(n=>{new Image().src=`ui/${n}.webp?v=20261227zl`}),5000);
+setTimeout(()=>['fundo-escuro','quadro','moldura','cartao','pedra','engrenagem','seta','fechar','divisor',...[0,1,2,3,4,5].map(i=>'hex'+i),...['garra','broto','casco','olho','brasa','raiz'].map(i=>'g-'+i),'hex6','auto','emblema','conta','play',...['golpe','area','linha','cura','escudo','chama','gelo','veneno','raio','olho','coracao','subir'].map(i=>'h-'+i),...['runas','atributos','poderes','itens','trajes','historia'].map(i=>'i-'+i),...Object.keys(CLASSES).map(i=>'c-'+i)].forEach(n=>{new Image().src=`ui/${n}.webp?v=20261227zm`}),5000);
 boot();

@@ -1,13 +1,13 @@
 // CENAS DAS SALAS: torre que se sobe andar por andar, arena com pódio e o titã do dia. Tudo 3D, com peças do Blender (m/c_*.js).
 import * as THREE from 'three';
-import {E} from './engine.js?v=20261227zl';
-import {Char,loadCena,cena} from './models.js?v=20261227zl';
-import {FX} from './fx.js?v=20261227zl';
-import {sky,lights} from './world.js?v=20261227zl';
-import {battleWorld} from './arena.js?v=20261227zl';
-import {ELEMS} from './heroes.js?v=20261227zl';
-import {chao,choque,enxame,roda,conjura} from './especiais.js?v=20261227zl';
-import {toca} from './audio.js?v=20261227zl';
+import {E} from './engine.js?v=20261227zm';
+import {Char,loadCena,cena} from './models.js?v=20261227zm';
+import {FX} from './fx.js?v=20261227zm';
+import {sky,lights} from './world.js?v=20261227zm';
+import {battleWorld} from './arena.js?v=20261227zm';
+import {ELEMS} from './heroes.js?v=20261227zm';
+import {chao,choque,enxame,roda,conjura} from './especiais.js?v=20261227zm';
+import {toca} from './audio.js?v=20261227zm';
 const PI=Math.PI,sin=Math.sin,cos=Math.cos,V3=THREE.Vector3,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},tv=new V3();
 const PECAS={torre:['c_torre_base','c_torre_andar','c_torre_chefe'],arena:['c_coliseu','c_podio'],tita:[]};
 export const pecasDe=k=>Promise.all(PECAS[k].map(loadCena));
@@ -39,7 +39,7 @@ export class TorreView extends Sala{
 }
 export class ArenaView extends Sala{
  constructor(){super();const s=this.scene;s.add(sky('#2a7fc8','#8fd0f0','#ffe8b8',{sun:'#fff4d0'}));lights(s,{hemi:['#fff4e0','#b08a5a',1.55],dl:['#fff0d0',2.7]},{r:7,pos:[-5,11,8],far:34});this.g=new THREE.Group();s.add(this.g);this.g.add(cena('c_coliseu'));const p=cena('c_podio');p.position.z=1.2;this.g.add(p);
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float t;void main(){float r=.7+.3*sin(v.x*50.+t*2.)*sin(v.x*22.-t);float f=pow(1.-v.y,1.6)*r*.55;gl_FragColor=vec4(vec3(1.,.86,.45)*f,f);}'});this.luz=new THREE.Mesh(new THREE.CylinderGeometry(.95,.9,3.4,40,1,true).translate(0,1.7,0),m);this.g.add(this.luz);this.LUG=[[2.05,.4],[-2.05,.64],[0,1.07]]}
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},vertexShader:'varying vec2 v;varying float n;void main(){v=uv;n=abs((normalMatrix*normal).z);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;varying float n;uniform float t;void main(){float r=.7+.3*sin(v.x*50.+t*2.)*sin(v.x*22.-t);float f=pow(1.-v.y,1.6)*r*.6*smoothstep(0.,.75,n);gl_FragColor=vec4(vec3(1.,.86,.45)*f,f);}'});this.luz=new THREE.Mesh(new THREE.CylinderGeometry(.95,.9,3.4,40,1,true).translate(0,1.7,0),m);this.g.add(this.luz);this.LUG=[[2.05,.4],[-2.05,.64],[0,1.07]]}
  set(l,k){const id=l.map(d=>d.id).join();if(id!=this.id){this.id=id;this.limpa();l.forEach((d,i)=>this.poe(d,this.LUG[i][0],this.LUG[i][1],1.2,this.LUG[i][0]*-.1,.98,this.g))}if(k!=this.k){this.k=k;const c=this.cs[k];if(this.ini){c.st='idle';c.play('ult',1.2);c.nx=6;toca('forte',{v:.5,f:1})}this.ini=1}const[x,y]=this.LUG[k];this.luz.position.set(x,y,1.2)}
  update(dt){this.t+=dt;this.gira(dt);this.g.rotation.y=this.rot*.7;this.luz.material.uniforms.t.value=this.t;const c=this.camera;c.position.set(0,3.1,11.4);c.lookAt(0,1.75,0);this.vive(dt,1.3);this.fx.update(dt)}
 }

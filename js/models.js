@@ -2,13 +2,25 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {MOVES,HM,seqOf} from './moves.js?v=20261227zl';
-import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zl';
+import {MOVES,HM,seqOf} from './moves.js?v=20261227zm';
+import {lerBicho,BPOSE,ANIMA} from './bichos.js?v=20261227zm';
 const V=THREE.Vector3,PI=Math.PI;
 const grad=(()=>{const d=new Uint8Array([120,120,185,235,255,255]);const t=new THREE.DataTexture(d,6,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t})();
 export const sph=(r,w=14,h=10)=>new THREE.SphereGeometry(r,w,h),cap=(r,l,s=10)=>new THREE.CapsuleGeometry(r,l,4,s),cyl=(a,b,h,s=12,o=false)=>new THREE.CylinderGeometry(a,b,h,s,1,o),cone=(r,h,s=10)=>new THREE.ConeGeometry(r,h,s),
  box=(x,y,z,r)=>new RoundedBoxGeometry(x,y,z,2,r??Math.min(x,y,z)*.24),tor=(r,t,a=PI*2,s=20)=>new THREE.TorusGeometry(r,t,7,s,a),lat=(p,s=16)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),s),oct=(r)=>new THREE.OctahedronGeometry(r),ico=(r,d=0)=>new THREE.IcosahedronGeometry(r,d),
  ext=(pts,d=.04,b=.015)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:1});g.translate(0,0,-d/2);return g};
+// Pedra lascada e copa de folhas esculpidas: superfície lisa e detalhada no lugar das bolas facetadas
+const ESC=new Map();
+function esculpe(tipo,v,d){const k=tipo+v+'_'+d;if(ESC.has(k))return ESC.get(k);let s=v*7919+(tipo=='p'?13:91);const rnd=()=>(s=(s*16807)%2147483647)/2147483647,g=new THREE.IcosahedronGeometry(1,d),P=g.attributes.position,n=P.count,T=new Float32Array(n),q=new V(),N=[];
+ for(let i=0;i<(tipo=='p'?13:26);i++){const a=rnd()*6.283,y=1-2*(i+.5)/(tipo=='p'?13:26),r=Math.sqrt(1-y*y);N.push([new V(Math.cos(a+i*2.4)*r,y,Math.sin(a+i*2.4)*r),tipo=='p'?.74+rnd()*.2:.8+rnd()*.4])}
+ for(let i=0;i<n;i++){q.fromBufferAttribute(P,i).normalize();let r,t;
+  if(tipo=='p'){let a=9,b=9;for(const[w,h]of N){const c=q.dot(w);if(c>.05){const z=h/c;if(z<a){b=a;a=z}else if(z<b)b=z}}a=Math.min(a,1.12);const e=Math.max(0,1-(b-a)/.09);r=a-e*e*.035;t=.94+e*e*.3+Math.sin(q.x*9+v)*Math.sin(q.y*11)*Math.sin(q.z*8)*.09}
+  else{let a=0;for(const[w,h]of N){const c=q.angleTo(w)/.52;if(c<1)a=Math.max(a,Math.sqrt(1-c*c)*h)}r=.86+a*.2;t=.72+a*.42}
+  T[i]=t;P.setXYZ(i,q.x*r,q.y*r,q.z*r)}
+ g.computeVertexNormals();const M=new Map(),O=g.attributes.normal,ky=i=>Math.round(P.getX(i)*900)+','+Math.round(P.getY(i)*900)+','+Math.round(P.getZ(i)*900);for(let i=0;i<n;i++){const y=ky(i);let a=M.get(y);if(!a)M.set(y,a=new V());a.x+=O.getX(i);a.y+=O.getY(i);a.z+=O.getZ(i)}for(let i=0;i<n;i++){const a=M.get(ky(i));q.copy(a).normalize();O.setXYZ(i,q.x,q.y,q.z)}
+ g.setAttribute('tom',new THREE.BufferAttribute(T,1));g.userData.liso=1;ESC.set(k,g);return g}
+let vez=0;
+export const pedraE=(r,d=3)=>esculpe('p',vez++%7,d).clone().scale(r,r,r),copaE=(r,d=2)=>esculpe('f',vez++%6,d).clone().scale(r,r,r);
 const C=new THREE.Color();
 export const shade=(c,l,s=0)=>'#'+C.set(c).offsetHSL(0,s,l).getHexString();
 // Construtor: junta peças com cor por vértice; serve para personagens (ossos) e cenários (estático)
@@ -17,10 +29,10 @@ export class Build{
  add(bone,geo,color,pos=[0,0,0],rot=[0,0,0],scl=1,o={}){
   let g=geo.index?geo.toNonIndexed():geo;if(g===geo)g=geo.clone();
   const m=new THREE.Matrix4().compose(new V(...pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot.slice(0,3),rot[3]||'XYZ')),Array.isArray(scl)?new V(...scl):new V(scl,scl,scl));g.applyMatrix4(m);
-  if(o.flat)g.computeVertexNormals();const P=g.attributes.position,n=P.count;
+  if(o.flat&&!g.userData.liso)g.computeVertexNormals();const TM=g.attributes.tom,P=g.attributes.position,n=P.count;
   g.computeBoundingBox();const y0=g.boundingBox.min.y,yh=Math.max(.001,g.boundingBox.max.y-y0),c=new THREE.Color(color),col=new Float32Array(n*3),k=o.glow?0:(o.g??.3);
-  for(let i=0;i<n;i++){const t=1-k+k*1.25*((P.getY(i)-y0)/yh);col[i*3]=c.r*t;col[i*3+1]=c.g*t;col[i*3+2]=c.b*t}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.deleteAttribute('uv');
+  for(let i=0;i<n;i++){const t=(1-k+k*1.25*((P.getY(i)-y0)/yh))*(TM?TM.getX(i):1);col[i*3]=c.r*t;col[i*3+1]=c.g*t;col[i*3+2]=c.b*t}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.deleteAttribute('uv');if(TM)g.deleteAttribute('tom');
   if(this.b){const B=this.b,idx=B.names.indexOf(bone);if(idx<0)throw Error('osso '+bone);const r=B.rest[idx];g.translate(r.x,r.y,r.z);const si=new Uint16Array(n*4),sw=new Float32Array(n*4);
    for(let i=0;i<n;i++){si[i*4]=idx;sw[i*4]=1;if(o.chain){ // capa/cauda: pesos suaves ao longo da cadeia
      const L=o.chain.map(x=>B.names.indexOf(x)),v=o.ax=='z'?-(P.getZ(i)):-(P.getY(i)),f=Math.max(0,Math.min(L.length-1.001,(v-r[o.ax=='z'?'z':'y']*(-1)-0)/o.len*L.length-.5)),a=f|0,t=f-a;si[i*4]=L[a];si[i*4+1]=L[a+1]??L[a];sw[i*4]=1-t;sw[i*4+1]=t}}
@@ -218,10 +230,10 @@ export function skinLook(L){const r={};for(const k in L){const v=L[k];r[k]=v;if(
 // criaturas do Blender: guardam ossos e malha prontos; a arma em cena continua montada pelo jogo
 const BICHO=new Map();
 function bicho(L,D){const B=bonesOf(D.b),o={main:D.main,glow:D.glow,B,kind:D.kind,h:D.h,bl:1};if(L.R||L.L){const b=new Build(B),X={trim:'#d9b04a',...L};if(L.R)W[L.R](b,'wR',X);if(L.L)W[L.L](b,'wL',X);const w=b.merge();o.extra=w.main;if(w.glow)o.glow2=w.glow}return o}
-export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zl`)).default));cache.delete(id)}
+export async function loadBicho(id){if(BICHO.has(id))return;BICHO.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zm`)).default));cache.delete(id)}
 export const temBicho=id=>BICHO.has(id);
 // peças de cenário do Blender (sem ossos): corpo em tom de desenho, partes acesas e contorno
-const CENA=new Map();export async function loadCena(id){if(!CENA.has(id))CENA.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zl`)).default))}
+const CENA=new Map();export async function loadCena(id){if(!CENA.has(id))CENA.set(id,lerBicho((await import(`./m/${id}.js?v=20261227zm`)).default))}
 export function cena(id){const D=CENA.get(id),g=new THREE.Group();if(!D)return g;const m=new THREE.Mesh(D.main,toon({}));m.castShadow=m.receiveShadow=true;m.userData.keep=1;g.add(m,new THREE.Mesh(D.main,lineMat));if(D.glow)g.add(new THREE.Mesh(D.glow,glowMat));return g}
 const cache=new Map();
 const R={human,beast,blob,float:floater};
@@ -230,10 +242,12 @@ export function modelData(def,skin){const k=def.id+(skin?'*':'');if(!cache.has(k
 const MESH=new Map();
 const dec=(T,b)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 export const hasMesh=id=>MESH.has(id);
-export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zl`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zl`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
+// textura de 2048 px, só para quem está em destaque (uma de cada vez, para não encher a memória do celular)
+let HDT=null;export async function texHD(id){if(HDT?.id==id)return;const im=new Image();im.src=new URL(`./m/hd/${id}.webp?v=20261227zm`,import.meta.url).href;await im.decode();const e=MESH.get(id);if(!e||im.width<=(e.tex.image?.width||0))return;const h=HDT;if(h){h.tex.image=h.im;h.tex.dispose();h.tex.needsUpdate=true}HDT={id,tex:e.tex,im:e.tex.image};e.tex.image=im;e.tex.dispose();e.tex.needsUpdate=true}
+export async function loadMesh(id){const D=(await import(`./m/${id}.js?v=20261227zm`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zm`,import.meta.url).href;await im.decode();const tex=new THREE.Texture(im);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=8;tex.needsUpdate=true;MESH.set(id,{D,tex});cache.delete(id);cache.delete(id+'*')}
 // objetos de cenário do Meshy
 export const PROPS=new Map();
-export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zl`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zl`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
+export async function loadProp(id){const D=(await import(`./m/${id}.js?v=20261227zm`)).default,im=new Image();im.src=new URL(`./m/${id}.webp?v=20261227zm`,import.meta.url).href;await im.decode();const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=8;t.needsUpdate=true;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(dec(Int16Array,D.pos),v=>v/12000),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(dec(Int8Array,D.nrm),v=>v/127),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(Uint16Array,D.uv),2,true));g.setIndex(new THREE.BufferAttribute(dec(Uint16Array,D.idx),1));g.computeBoundingSphere();PROPS.set(id,{g,t})}
 export function prop(id,x,y,z,h,ry=0){const p=PROPS.get(id);if(!p)return null;const m=new THREE.Mesh(p.g,toon({map:p.t,vertexColors:false,rim:.2}));m.material.side=THREE.DoubleSide;m.position.set(x,y,z);m.scale.setScalar(h);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.userData.keep=1;return m}
 const MH={n:1.95,big:2.15,small:1.6};
 function meshHuman(L,{D,tex}){const H=MH[L.b||'n'],b0=D.bones,p=k=>new V(...b0[k]).multiplyScalar(H),J=Object.fromEntries(Object.keys(b0).map(k=>[k,p(k)])),dn=new V(0,-1,0),al={},len={};

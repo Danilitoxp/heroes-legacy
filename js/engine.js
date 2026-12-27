@@ -1,15 +1,19 @@
 // ENGINE: renderizador único, troca de cenas, retratos 3D e qualidade adaptativa.
 import * as THREE from 'three';
-import {Char} from './models.js?v=20261227zl';
-import {ENEMIES,defOf} from './heroes.js?v=20261227zl';
+import {Char} from './models.js?v=20261227zm';
+import {ENEMIES,defOf} from './heroes.js?v=20261227zm';
 export const E={cur:null,time:0,fps:60,pause:false};
 let R,cv,host,pr=1,acc=0,cnt=0;
-export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=Math.min(devicePixelRatio||1,2);resize();new ResizeObserver(resize).observe(parent);
+export function init(canvas,parent){cv=canvas;host=parent;R=E.R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.autoClear=true;pr=topo();resize();new ResizeObserver(resize).observe(parent);
  let last=performance.now();R.setAnimationLoop(t=>{let dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(document.hidden||E.manual)return;frame(dt)});
  cv.addEventListener('webglcontextlost',e=>e.preventDefault())}
-export function frame(dt){E.time+=dt;for(let i=0,n=E.pause?4:1;i<n&&Q.length;i++)thumbs();if(E.cur&&!E.pause){E.cur.update(dt);if(E.cur.render)E.cur.render(R);else R.render(E.cur.scene,E.cur.camera);acc+=dt;cnt++;if(cnt>=90){E.fps=cnt/acc;if(E.fps<40&&pr>1.1&&!E.manual){pr=Math.max(1,pr-.3);resize()}acc=cnt=0}}}
-export function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setPixelRatio(pr);R.setSize(w,h,false);E.w=w;E.h=h;E.cur?.resize?.(w,h)}
-export function quality(hq){pr=hq?Math.min(devicePixelRatio||1,2):1;R.shadowMap.enabled=!!hq;resize();E.cur?.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
+// Full HD garantido: o lado menor da tela nunca é desenhado com menos de 1080 linhas. Começa na resolução nativa do aparelho;
+// se faltar fôlego, primeiro desce até exatos 1080, depois atualiza a sombra em quadros alternados. Nunca borra a imagem.
+E.fhd=()=>1080/Math.max(200,Math.min(host.clientWidth||393,host.clientHeight||393));
+let eco=0,leve=0;const topo=()=>eco?Math.max(1,E.fhd()*2/3):Math.max(E.fhd(),Math.min(devicePixelRatio||1,3,Math.sqrt(4.2e6/Math.max(1,host.clientWidth*host.clientHeight))));
+export function frame(dt){E.time+=dt;for(let i=0,n=E.pause?4:1;i<n&&Q.length;i++)thumbs();if(E.cur&&!E.pause){if(leve){R.shadowMap.autoUpdate=false;if(++leve%2)R.shadowMap.needsUpdate=true}E.cur.update(dt);if(E.cur.render)E.cur.render(R);else R.render(E.cur.scene,E.cur.camera);acc+=dt;cnt++;if(cnt>=90){E.fps=cnt/acc;if(E.fps<40&&!E.manual&&!eco){if(pr>E.fhd()+.01){pr=E.fhd();resize()}else if(!leve)leve=1}acc=cnt=0}}}
+export function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;if(!eco)pr=Math.max(pr,E.fhd());R.setPixelRatio(pr);R.setSize(w,h,false);E.w=w;E.h=h;E.cur?.resize?.(w,h)}
+export function quality(hq){eco=hq?0:1;pr=topo();R.shadowMap.enabled=!!hq;resize();E.cur?.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
 export function show(v){E.cur?.leave?.();E.cur=v;v.resize?.(E.w,E.h);v.enter?.()}
 export const ptH=()=>E.h*pr*.9;
 // retratos
@@ -46,7 +50,7 @@ function thumbRender(k,big,id,def){
  else{y=(hb??H*.72)-H*.08;V=H*(def.look.b=='big'?.66:def.look.b=='small'?.80:.72)}
  // inimigos em foto grande (apresentação de chefe): corpo inteiro
  if(big&&ENEMIES[id]&&c.M.bl){y=H*(kd=='dragao'?.85:.56);V=H*({quad:1.35,dragao:1.75,escorpiao:1.7,gelatina:1.5}[kd]??1.32)}else if(big&&ENEMIES[id]){y=H*(kd=='beast'?.78:.54);V=H*(kd=='beast'?2.2:1.4)}
- const px=big?Math.min(512,R.domElement.width,R.domElement.height):Math.min(256,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;
+ const px=big?Math.min(1024,R.domElement.width,R.domElement.height):Math.min(384,R.domElement.width,R.domElement.height),v=px/pr,cam=ts.cam;
  // captura com validacao: quadro vazio ou preto opaco (camera dentro do modelo) tenta de
  // novo mais longe; nunca entrega dataURL preto p/ o cartao
  const captura=(yy,VV)=>{const d=VV/(2*Math.tan(ts.cam.fov*Math.PI/360));cam.position.set(0,yy+H*.05,d);cam.lookAt(0,yy,0);

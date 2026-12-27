@@ -1,13 +1,13 @@
 // INVOCAÇÃO: santuário flutuante com o portal feito no Blender. Sequência de cinema:
 // braseiros acendem -> anéis giram e juntam luz -> silêncio -> cristal estilhaça -> herói salta do portal.
 import * as THREE from 'three';
-import {Char,Build,ico,toon} from './models.js?v=20261227zl';
-import {FX,TEX} from './fx.js?v=20261227zl';
-import {sky,finish,rng} from './world.js?v=20261227zl';
-import {E,ptH} from './engine.js?v=20261227zl';
-import {HERO,RARC} from './heroes.js?v=20261227zl';
-import {sfx,somCena} from './audio.js?v=20261227zl';
-import P from './m/portal.js?v=20261227zl';
+import {Char,Build,pedraE,toon} from './models.js?v=20261227zm';
+import {FX,TEX} from './fx.js?v=20261227zm';
+import {sky,finish,rng} from './world.js?v=20261227zm';
+import {E,ptH} from './engine.js?v=20261227zm';
+import {HERO,RARC} from './heroes.js?v=20261227zm';
+import {sfx,somCena} from './audio.js?v=20261227zm';
+import P from './m/portal.js?v=20261227zm';
 const V=THREE.Vector3,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const COR=['','#9fb4c8','#5fe08a','#4aa8ff','#c05cff','#ffb52a'],COR2=['','#e8f2ff','#d8ffd8','#d2f0ff','#ffd2ff','#fff2b0'];
 const C0=new V(0,2.45,-2.2),FOGO=[[-3.05,1.62,.6],[3.05,1.62,.6],[-2.75,1.62,-1.75],[2.75,1.62,-1.75]];
@@ -33,7 +33,7 @@ export class SummonView{
   this.facho=sh(new THREE.CylinderGeometry(.75,1.25,9,40,1,true),U(),'void main(){float y=v.y;float k=fb(vec2(v.x*16.,y*3.-t*1.8));float f=pow(1.-y,1.5)*(.35+k);gl_FragColor=vec4(mix(c,d,k*.6),f*a);}');this.facho.position.set(0,4.5,-.9);s.add(this.facho);
   this.runa=new THREE.Mesh(new THREE.PlaneGeometry(2,2).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:TEX.rune,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));this.runa.position.set(0,.05,0);this.runa.renderOrder=1;s.add(this.runa);
   // ilhotas ao longe
-  {const b=new Build(),r=rng(8);for(let i=0;i<15;i++){const a=-1.25+i*.18+r()*.1,d=20+r()*18,x=Math.sin(a)*d,z=-Math.cos(a)*d,y=-1+r()*6,q=.6+r()*1.3;b.add(0,ico(q,0),'#5a4c8c',[x,y,z],[r()*3,r()*3,0],[1.5,.95,1.2],{flat:1,g:.6});b.add(0,ico(q*.62,0),'#8f7cc8',[x+q*.3,y+q*.55,z],[r()*3,r(),0],[1.4,.5,1],{flat:1});if(i%3==0)b.add(0,ico(q*.3,0),'#ffc4f0',[x,y+q*1.5,z],[0,r()*3,0],[.6,2.2,.6],{flat:1,glow:1})}this.ilhas=new THREE.Group();finish(this.ilhas,b);s.add(this.ilhas)}
+  {const b=new Build(),r=rng(8);for(let i=0;i<15;i++){const a=-1.25+i*.18+r()*.1,d=20+r()*18,x=Math.sin(a)*d,z=-Math.cos(a)*d,y=-1+r()*6,q=.6+r()*1.3;b.add(0,pedraE(q),'#5a4c8c',[x,y,z],[r()*3,r()*3,0],[1.5,.95,1.2],{flat:1,g:.6});b.add(0,pedraE(q*.62),'#8f7cc8',[x+q*.3,y+q*.55,z],[r()*3,r(),0],[1.4,.5,1],{flat:1});if(i%3==0)b.add(0,pedraE(q*.3),'#ffc4f0',[x,y+q*1.5,z],[0,r()*3,0],[.6,2.2,.6],{flat:1,glow:1})}this.ilhas=new THREE.Group();finish(this.ilhas,b);s.add(this.ilhas)}
   this.fx=new FX(s);this.fx.cam=this.camera;this.fx.ambient('#c8b0ff',[6,5,7],1.4);
   // véu de tela para clarões
   this.veu=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{c:{value:new THREE.Color('#fff')},a:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform vec3 c;uniform float a;void main(){gl_FragColor=vec4(c,a);}'}));this.veu.renderOrder=50;this.veu.frustumCulled=false;s.add(this.veu);
@@ -45,7 +45,7 @@ export class SummonView{
  leave(){this.c?.dispose();this.c=null}
  cor(a,b=a,k=0){this.kc.set(COR[a]).lerp(new THREE.Color(COR[b]),k);this.kd.set(COR2[a]).lerp(new THREE.Color(COR2[b]),k);for(const m of[this.vort,this.raio,this.facho]){m.material.uniforms.c.value.copy(this.kc);m.material.uniforms.d.value.copy(this.kd)}this.pl.color.copy(this.kc);this.rim.color.copy(this.kc).lerp(new THREE.Color('#fff'),.35);this.cmat.emissive.copy(this.kc);this.runa.material.color.copy(this.kc)}
  idle(){this.c?.dispose();this.c=null;this.ph='idle';this.pt=0;this.ab=0;this.veu.material.uniforms.a.value=0;this.cr.visible=true;this.cr.scale.setScalar(1);this.fr.forEach(m=>{m.position.copy(m.o);m.rotation.set(0,0,0);m.scale.setScalar(1);m.visible=true});this.cor(3);this.fg=[1,1,1,1]}
- resize(w,h){this.vw=w;this.vh=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.cp){this.cp.setPixelRatio(Math.min(1.5,E.R.getPixelRatio()));this.cp.setSize(w,h)}}
+ resize(w,h){this.vw=w;this.vh=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.cp){this.cp.setPixelRatio(Math.min(E.fhd(),E.R.getPixelRatio()));this.cp.setSize(w,h)}}
  comet(best){this.idle();this.ph='carga';this.best=best;this.fg=[0,0,0,0];this.nv=1;this.sp=0;this.cor(1);this.cam.set(2.9,.75,4.6);this.olho.set(-.3,1.5,-2);somCena(['carga'])}
  estoura(quiet){const c=COR[this.best||3],f=this.fx;this.ph='aberto';this.pt=0;this.cor(this.best||3);this.fg=[1,1,1,1];this.vel=this.fr.map(m=>{const d=m.o.clone();d.z+=.35;d.normalize().multiplyScalar(5+Math.random()*7);d.y+=1.5;return{v:d,w:new V(Math.random()*9-4,Math.random()*9-4,Math.random()*9-4)}});if(quiet){this.cr.visible=false;this.ab=1;return}
   this.veu.material.uniforms.a.value=1;this.veu.material.uniforms.c.value.set('#ffffff');this.shake=.42;f.burst(C0.x,C0.y,C0.z,[c,'#fff'],90,11,{g:2,s:.42,l:.9});f.orb(C0.x,C0.y,C0.z,3.4,c,.55);f.ring(0,0,5.2,c,.8);f.ring(0,0,3.4,'#fff',.55);for(let i=0;i<4;i++)f.anim(.08*i+.01,()=>{},()=>f.flash({x:C0.x,y:C0.y,z:C0.z+.4},5-i*.8,i%2?'#fff':c,.35))}

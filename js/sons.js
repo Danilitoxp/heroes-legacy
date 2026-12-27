@@ -1,5 +1,5 @@
 // SONS DE BATALHA: qual som cada golpe, arma, elemento, técnica e especial faz.
-import {toca,fala} from './audio.js?v=20261227zl';
+import {toca,fala} from './audio.js?v=20261227zm';
 const EL={fogo:'fo',agua:'ag',terra:'te',vento:'ve',luz:'lu',trevas:'tr'},R=Math.random;
 const PESO=new Set(['cutelo','martelada','saltoEsmaga','cravar']),MAO=new Set(['socoD','socoE','chute','cabecada','rasteira']);
 const ARMA={hammer:'ma1',greathammer:'ma1',club:'so2',sword:'la2',greatsword:'la2',scythe:'la2',axe:'la1',dagger:'ga1',spear:'la1',fork:'la1',trident:'la2'};

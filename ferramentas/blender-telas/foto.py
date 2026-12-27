@@ -22,10 +22,10 @@ def foto(L,nome,W,H,alvo,dist,az=.0,el=.35,fov=26,fundo=None,linha=3,amostras=40
     def sun(r,e,c,a):l=bpy.data.lights.new('s','SUN');l.energy=e;l.color=c;l.angle=a;o=bpy.data.objects.new('s',l);o.rotation_euler=r;s.collection.objects.link(o)
     sun((.75,-.35,.25),sol,(1,.93,.8),.12);sun((1.15,.8,0),.8,(.55,.7,1),.6)
     c=bpy.data.cameras.new('c');c.angle=math.radians(fov);o=bpy.data.objects.new('c',c);t=Vector((alvo[0],-alvo[2],alvo[1]));d=Vector((sin(az)*cos(el),-cos(az)*cos(el),sin(el)))*dist;o.location=t+d;o.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler();s.collection.objects.link(o);s.camera=o
-    s.render.resolution_x=W;s.render.resolution_y=H;s.render.filepath=f'/tmp/f_{nome}.png';import contextlib,io
+    W*=2;H*=2;linha*=2;s.render.resolution_x=W;s.render.resolution_y=H;s.render.filepath=f'/tmp/f_{nome}.png';import contextlib,io
     bpy.ops.render.render(write_still=True);im=np.array(Image.open(s.render.filepath).convert('RGBA')).astype('f4')/255;g=im[...,:3].mean(-1,keepdims=True);im[...,:3]=np.clip(g+(im[...,:3]-g)*1.2,0,1)
     if linha:
-        a=im[...,3:];d=cv2.dilate(im[...,3],cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(linha*2+1,)*2));d=cv2.GaussianBlur(d,(0,0),.7)[...,None];oa=np.maximum(a,d);im=np.concatenate([(im[...,:3]*a+np.array([.085,.04,.03])*(oa-a))/np.maximum(oa,1e-4),oa],-1)
+        a=im[...,3:];d=cv2.dilate(im[...,3],cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(linha*2+1,)*2));d=cv2.GaussianBlur(d,(0,0),1.3)[...,None];oa=np.maximum(a,d);im=np.concatenate([(im[...,:3]*a+np.array([.085,.04,.03])*(oa-a))/np.maximum(oa,1e-4),oa],-1)
     if fundo is not None:
         y=np.linspace(0,1,H)[:,None,None];c0,c1,c2=[hx(x) for x in fundo];f=np.where(y<.6,c0*(1-y/.6)+c1*y/.6,c1*(1-(y-.6)/.4)+c2*(y-.6)/.4);im=np.concatenate([im[...,:3]*im[...,3:]+f*(1-im[...,3:]),np.ones((H,W,1))],-1)
     Image.fromarray((np.clip(im,0,1)*255+.5).astype('u1')).save(OUTU+nome+'.webp',quality=q,alpha_quality=95,method=6);print('ok',nome,flush=True)
