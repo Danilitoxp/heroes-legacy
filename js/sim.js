@@ -1,5 +1,5 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227a';
+import {ELEMS} from './heroes.js?v=20261227b';
 const SLOT=[[-1.25,2.3],[1.25,2.3],[-2.1,4.5],[0,4.9],[2.1,4.5]];
 let UID=0;
 export class Sim{
