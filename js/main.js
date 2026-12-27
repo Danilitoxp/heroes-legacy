@@ -1,17 +1,17 @@
 // INTERFACE e fluxo do jogo. Regras ficam em progress.js e sim.js; visuais em views.js.
-import * as E0 from './engine.js?v=20261227v';
-import {E,show,want,thumb} from './engine.js?v=20261227v';
-import {ic,pic} from './icons.js?v=20261227v';
-import {Hud,img} from './hud.js?v=20261227v';
-import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227v';
-import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227v';
-import {MapView,LineupView,px,pz} from './maps.js?v=20261227v';
-import {loadMesh,loadProp} from './models.js?v=20261227v';
-import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227v';
-import * as P from './progress.js?v=20261227v';
-import {S} from './progress.js?v=20261227v';
-import {Sim} from './sim.js?v=20261227v';
-import {sfx,unlock,music,setAudio} from './audio.js?v=20261227v';
+import * as E0 from './engine.js?v=20261227w';
+import {E,show,want,thumb} from './engine.js?v=20261227w';
+import {ic,pic} from './icons.js?v=20261227w';
+import {Hud,img} from './hud.js?v=20261227w';
+import {HubView,HeroView,SummonView,BattleView,FonteView} from './views.js?v=20261227w';
+import {HEROES,HERO,CLASSES,ELEMS,RAR,RARC,ENEMIES,NPC,defOf,describe,descPas,MESHY,CENARIO} from './heroes.js?v=20261227w';
+import {MapView,LineupView,px,pz} from './maps.js?v=20261227w';
+import {loadMesh,loadProp} from './models.js?v=20261227w';
+import {WORLDS,SCENES,stage,STAGES,stageName} from './campaign.js?v=20261227w';
+import * as P from './progress.js?v=20261227w';
+import {S} from './progress.js?v=20261227w';
+import {Sim} from './sim.js?v=20261227w';
+import {sfx,unlock,music,setAudio} from './audio.js?v=20261227w';
 const q=s=>document.querySelector(s),ui=q('#ui'),md=q('#modal'),hudEl=q('#hud');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e4?Math.floor(n/1e3)+'K':Math.round(n).toLocaleString('pt-BR');
@@ -60,7 +60,7 @@ async function abrirBaus(indices,cor){if(fv&&fv.ok){if(E.cur!=fv)show(fv);E.paus
   await fv.abrir(indices,cor);ui.innerHTML='';return}
  const els=[...document.querySelectorAll('.baus .bau')];indices.forEach(i=>els[i]?.classList.add('abrindo'));sfx('charge');
  const ov=document.createElement('button');ov.className='tapz';ov.style.cssText='position:absolute;inset:0;width:100%;z-index:5';ov.setAttribute('aria-label','Pular animação');ui.appendChild(ov);
- await new Promise(ok=>{const t=setTimeout(ok,950);ov.onclick=e=>{e.stopPropagation();clearTimeout(t);ok()}});
+ await new Promise(ok=>{const t=setTimeout(ok,1600);ov.onclick=e=>{e.stopPropagation();clearTimeout(t);ok()}});
  ov.remove();sfx('boom');els.forEach(e=>e.classList.remove('abrindo'))}
 // ---------- telas
 const SC={
@@ -145,8 +145,24 @@ function openStage(g){const st=stage(g),w=P.stageWaves(st),key=(g/50|0)+'-'+(g%5
 async function pull(n){pararTimersFonte();const r=P.summon(n,{fonte:1});if(!r){sfx('no');return modal(`<h2>Faltam gemas</h2><p>Vença chefes, cumpra missões, abra o correio ou espere o desejo grátis da fonte.</p><button class="btn w" style="margin-top:14px" data-a="close">Certo</button>`)}const best=Math.max(...r.map(x=>x.r));
  // abertura dos baus na Fonte (1x: o bau da raridade sorteada; 10x: os quatro escalonados)
  await abrirBaus(n==10?[0,1,2,3]:[best>=4?3:best==3?2:best==2?1:0],RARC[best]);
- sv||=new SummonView();if(E.cur!=sv)show(sv);E.pause=false;music('summon');ui.innerHTML='';let skip=false,tap=null;ui.innerHTML=`<button class="btn t s skip" style="z-index:5">Pular</button><button style="position:absolute;inset:0;width:100%" aria-label="Continuar" class="tapz"></button><div class="rvb"></div>`;const nx=()=>{const f=tap;tap=null;f?.()};ui.querySelector('.skip').onclick=e=>{e.stopPropagation();skip=true;nx()};ui.querySelector('.tapz').onclick=e=>{e.stopPropagation();nx()};const wait=ms=>new Promise(ok=>{if(skip)return ok();const t=ms&&setTimeout(()=>{tap=null;ok()},ms);tap=()=>{clearTimeout(t);ok()}});
- r.forEach(x=>{if(!HERO[x.id])want(x.id)});sv.comet(best);await wait(1150);const L=r;for(const x of L){if(skip&&!(x.r==5))continue;const h=HERO[x.id];sv.reveal(x.id,x.r);const b=ui.querySelector('.rvb');if(!b)return;b.innerHTML=`<div class="rv ghost">${x.isNew?'<span class="new">Novo herói</span>':`<span class="new" style="background:#7a4fd0">+${P.DUP} fragmentos</span>`}<h2>${h.n}</h2><p style="font-size:18px">${h.t}</p>${stars(x.r,0)}<p style="margin-top:4px;color:${x.r>=4?'#ffe08a':'#fff'};font:400 19px var(--disp)">${RAR[x.r]} · ${CLASSES[h.c].n} de ${ELEMS[h.e].n}</p></div>`;const sk=skip;skip=false;await wait(n==1?0:x.r==5?0:x.r==4?2600:1300);skip=skip||sk}
+ sv||=new SummonView();if(E.cur!=sv)show(sv);E.pause=false;music('summon');
+ // reveal: Pular visivel durante cometa/reveals; ao fim da animacao do ultimo heroi
+ // (e de todo lendario) aparece o botao Continuar visivel — antes ele era so a zona
+ // invisivel de toque, entao ninguem via como sair do reveal
+ let skip=false,tap=null,fase='cometa';
+ ui.innerHTML=`<button class="btn t s skip" style="z-index:5">Pular</button><button style="position:absolute;inset:0;width:100%" aria-label="Continuar" class="tapz"></button><div class="rvb"></div><button class="btn g rvCont" hidden>Continuar</button>`;
+ const nx=()=>{const f=tap;tap=null;f?.()},btnSkip=ui.querySelector('.skip'),btnCont=ui.querySelector('.rvCont');
+ btnSkip.onclick=e=>{e.stopPropagation();if(fase!='final')skip=true;nx()};
+ ui.querySelector('.tapz').onclick=e=>{e.stopPropagation();nx()};
+ btnCont.onclick=e=>{e.stopPropagation();nx()};
+ const wait=ms=>new Promise(ok=>{if(skip)return ok();const t=ms&&setTimeout(()=>{tap=null;ok()},ms);tap=()=>{clearTimeout(t);ok()}});
+ r.forEach(x=>{if(!HERO[x.id])want(x.id)});sv.comet(best);await wait(1150);const L=r;
+ for(let li=0;li<L.length;li++){const x=L[li];if(skip&&!(x.r==5))continue;const h=HERO[x.id];sv.reveal(x.id,x.r);const b=ui.querySelector('.rvb');if(!b)return;
+  b.innerHTML=`<div class="rv ghost">${x.isNew?'<span class="new">Novo herói</span>':`<span class="new" style="background:#7a4fd0">+${P.DUP} fragmentos</span>`}<h2>${h.n}</h2><p style="font-size:18px">${h.t}</p>${stars(x.r,0)}<p style="margin-top:4px;color:${x.r>=4?'#ffe08a':'#fff'};font:400 19px var(--disp)">${RAR[x.r]} · ${CLASSES[h.c].n} de ${ELEMS[h.e].n}</p></div>`;
+  const ultimo=li==L.length-1,final=n==1||ultimo||x.r==5;fase=final?'final':'reveal';
+  const sk=skip;skip=false;await wait(final?1050:x.r==4?2600:1300);
+  if(final&&!skip){fase='cont';btnSkip.hidden=true;btnCont.hidden=false;await wait(0);btnCont.hidden=true;btnSkip.hidden=false}
+  skip=skip||sk}
  if(n==1){cur={n:'fonte',arg:'diamantes'};SC.fonte('diamantes');if(r.recarregou)toast('Recarga completa: +'+r.recarregou+' desejo grátis!');return}sv.idle();ui.innerHTML=`<div class="scr" style="background:#1c1240e8;color:#fff"><div class="body" style="padding-top:calc(var(--st) + 40px)"><h2 style="text-align:center;font-size:32px;margin-bottom:18px">Eles atenderam!</h2><div class="gr" style="grid-template-columns:repeat(5,minmax(0,104px));justify-content:center;gap:16px 14px">${r.map(x=>`<div style="position:relative">${heroCard(x.id,'nada',{any:1})}${x.isNew?'<span class="new" style="position:absolute;top:-8px;left:-5px;font-size:13px;padding:1px 7px">Novo</span>':''}</div>`).join('')}</div></div><div class="foot" style="background:none;box-shadow:none"><button class="btn t f w" data-a="involtar">Voltar</button><button class="btn y f w" data-a="puxar:10"><span>De novo ${precoDesejo(10).txt}</span></button></div></div>`;
  if(!S.team.includes(null)||S.st.pulls>10)return;autoTeam()}
 function autoTeam(){const own=Object.keys(S.heroes).sort((a,b)=>P.power(b)-P.power(a)),t=[],a=c=>{const x=own.find(i=>!t.includes(i)&&c.includes(HERO[i].c));if(x)t.push(x)};a(['tanque']);a(['guerreiro','assassino']);a(['mago','arqueiro']);a(['curandeiro','suporte']);for(const i of own)if(t.length<5&&!t.includes(i))t.push(i);const fr=t.filter(i=>['tanque','guerreiro','assassino'].includes(HERO[i].c)),bk=t.filter(i=>!fr.includes(i));const o=[...fr.slice(0,2)];while(o.length<2&&bk.length)o.push(bk.shift());o.push(...bk,...fr.slice(2));S.team=[0,1,2,3,4].map(i=>o[i]||null);P.save()}
@@ -196,7 +212,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 // encaixe na janela: sempre deitado, e reduz a interface quando sobra pouca altura (barras do navegador)
 const FIT={s:1,rot:false};
 let fitPend=0;
-function fit(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight),W=Math.max(w,h),H=Math.min(w,h),a=q('#app').style,k=Math.min(1,H/345,W/710);if(!H)return;FIT.s=k;FIT.rot=h>w;a.inset='0 auto auto 0';a.width=W/k+'px';a.height=H/k+'px';a.transformOrigin='0 0';a.transform=(FIT.rot?`translateX(${w}px) rotate(90deg) `:'')+`scale(${k})`;q('#app').classList.toggle('baixo',!FIT.rot&&h<270)}
+function fit(){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight),W=Math.max(w,h),H=Math.min(w,h),a=q('#app').style,k=Math.min(1,H/345,W/710);if(!H)return;FIT.s=k;FIT.rot=h>w;document.documentElement.style.setProperty('--ah',H/k+'px');document.documentElement.style.setProperty('--aw',W/k+'px');a.inset='0 auto auto 0';a.width=W/k+'px';a.height=H/k+'px';a.transformOrigin='0 0';a.transform=(FIT.rot?`translateX(${w}px) rotate(90deg) `:'')+`scale(${k})`;q('#app').classList.toggle('baixo',!FIT.rot&&h<270)}
 // trava horizontal: só reencaixa quando o tamanho estabiliza (rotação do iOS passa por tamanhos intermediários e bugava o layout)
 function fitEstavel(){clearTimeout(fitPend);let lw=0,lh=0,n=0;const passo=()=>{const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);if(w===lw&&h===lh){fit();return}lw=w;lh=h;if(++n<12)fitPend=setTimeout(passo,50);else fit()};passo()}
 fit();addEventListener('resize',fitEstavel);addEventListener('orientationchange',fitEstavel);
@@ -229,7 +245,7 @@ let hubReconstruir=0;const propAtrasado=()=>{if(!hub||battle||cur.n!='hub')retur
 async function boot(){let started=false;try{let loc=P.loadLocal();P.setS(loc||P.newSave());const cl=P.connect().then(o=>{if(o||window.claude?.use)saveMsg='Progresso salvo neste aparelho e na sua conta.';return o});bar(20,'Erguendo a ilha…');await nap();E0.init(cv,q('#app'));if(!S.set.hq)E0.quality(0);bar(45,'Chamando os heróis…');await nap();{const T=MESHY.filter(i=>S.team.includes(i));let k=0;const all=[...CENARIO.map(i=>()=>loadProp(i).then(()=>{if(hub)propAtrasado()})),()=>loadProp('x_bau'),...T.map(i=>()=>loadMesh(i))];await Promise.race([Promise.all(all.map(f=>f().catch(e=>console.warn(e.message)).then(()=>bar(45+(++k)/all.length*33)))),new Promise(r=>setTimeout(r,20000))]);T.forEach(i=>E0.redo(i));meshes(MESHY.filter(i=>!T.includes(i)))}bar(80);await nap();hub=new HubView();
   const merge=o=>{if(o&&(o.rev||0)>(S.rev||0)){P.setS(P.fix(o));return true}return false};merge(await Promise.race([cl,new Promise(r=>setTimeout(r,loc?1500:5000))]));cl.then(o=>{if(!battle&&merge(o)&&started){hub?.sync();home()}});
   P.newDay();P.tickEnergy();setAudio(S.set);S.team.filter(Boolean).forEach(id=>E0.want(id));show(hub);bar(100);await nap();
-  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227v" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
+  ui.innerHTML=`<button class="title" aria-label="Começar"><img class="logo" src="logo.webp?v=20261227w" alt="Heroes Legacy"><p>Toque para começar</p><small class="dica">Tela pequena? Ative a trava de rotação do iPhone, segure em pé e depois vire o aparelho.</small></button>`;q('#boot').style.opacity=0;setTimeout(()=>q('#boot').remove(),500);ui.querySelector('.title').onclick=e=>{e.stopPropagation();unlock();if(fsOk()&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full();sfx('reveal');started=true;P.newDay();if(S.prog==0&&!S.seen['c0-0'])openStage(0);else{home();if(S.login.day!=nowDay())setTimeout(()=>{if(cur.n=='hub'&&!md.firstChild)A.login()},500)}};
  }catch(e){console.error(e);q('#bmsg').textContent='Não foi possível abrir o 3D neste navegador. Atualize o iOS ou tente no Safari. ('+e.message+')'}}
 window.__G={E,get S(){return S},P,A,go,home,frame:E0.frame,get b(){return battle},get cur(){return cur}};
 boot();

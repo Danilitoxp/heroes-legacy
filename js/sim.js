@@ -1,6 +1,8 @@
 // SISTEMA DE BATALHA (lógica pura, sem gráficos): roda igual no jogo e nos testes automáticos.
-import {ELEMS} from './heroes.js?v=20261227v';
-const SLOT=[[-1.25,2.3],[1.25,2.3],[-2.1,4.5],[0,4.9],[2.1,4.5]];
+import {ELEMS} from './heroes.js?v=20261227w';
+// formação espalhada em diagonal (frente 0-1, trás 2-4): aliados à esquerda da tela,
+// inimigos espelhados à direita; x = profundidade, z = eixo entre as equipes
+const SLOT=[[-2.0,2.1],[1.4,2.6],[-2.9,4.6],[-.2,5.2],[2.6,4.9]];
 let UID=0;
 export class Sim{
  constructor({allies,waves,seed=1,limit=100,auto=false}){

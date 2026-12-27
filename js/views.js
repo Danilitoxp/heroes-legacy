@@ -1,15 +1,15 @@
 // VISÕES 3D: hub, herói, invocação e batalha. Cada uma expõe scene, camera, update(dt).
 import * as THREE from 'three';
-import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227v';
-import {HM} from './moves.js?v=20261227v';
-import {FX,castFX,TEX} from './fx.js?v=20261227v';
-import {Build,box,cyl,sph} from './models.js?v=20261227v';
-import {finish} from './world.js?v=20261227v';
-import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227v';
-import {E,ptH,show} from './engine.js?v=20261227v';
-import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227v';
-import {S} from './progress.js?v=20261227v';
-import {sfx} from './audio.js?v=20261227v';
+import {Char,hasMesh,PROPS,toon} from './models.js?v=20261227w';
+import {HM} from './moves.js?v=20261227w';
+import {FX,castFX,TEX} from './fx.js?v=20261227w';
+import {Build,box,cyl,sph} from './models.js?v=20261227w';
+import {finish} from './world.js?v=20261227w';
+import {battleWorld,hubWorld,stageWorld,HUBPOI} from './world.js?v=20261227w';
+import {E,ptH,show} from './engine.js?v=20261227w';
+import {HERO,ELEMS,RARC,defOf} from './heroes.js?v=20261227w';
+import {S} from './progress.js?v=20261227w';
+import {sfx} from './audio.js?v=20261227w';
 const V=THREE.Vector3,tmp=new V();const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const free=s=>s.traverse(o=>{if(o.isLight)o.dispose?.();if((o.isMesh||o.isPoints)&&!o.isSkinnedMesh){if(o.isInstancedMesh)o.dispose();if(!o.userData.keep)o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())}});
 // ---------------- HUB
@@ -92,14 +92,14 @@ export class SummonView{
 // volta aos baús em imagem (fallback no main).
 const BAU_TAMPA=.835;
 export class FonteView{
- constructor(){this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,.5,.5,80);this.fx=new FX(this.scene);this.fx.ambient('#ffd35a',[7,3.4,3],.8);this.ok=false;this.built=false;this.t=0;this.ab=null;this.modo='diamantes';
+ constructor(){this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(34,.5,.5,80);this.fx=new FX(this.scene);this.fx.ambient('#ffd35a',[7,3.4,3],.8);this.ok=false;this.built=false;this.t=0;this.ab=null;this.modo='diamantes';this.bauS=.8;this.bauY=.82;this.centroY=1.45;
   this.scene.add(new THREE.HemisphereLight('#fff3d6','#4a2c50',1.9));
   const dl=new THREE.DirectionalLight('#ffe9b8',2.4);dl.position.set(-3,6,7);this.scene.add(dl);
   this.luz=new THREE.PointLight('#ffd35a',0,9,1.6);this.luz.position.set(0,2,2.2);this.scene.add(this.luz);
   // fundo: plano com tesouro.webp em cover (mesma imagem do CSS, cache do navegador)
   this.bgTex=null;this.bg=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:'#2a1608',fog:false,depthWrite:false}));
   this.bg.position.z=-7;this.bg.renderOrder=-9;this.bg.frustumCulled=false;this.scene.add(this.bg);
-  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227v',import.meta.url).href;
+  const im=new Image();im.src=new URL('../tesouro.webp?v=20261227w',import.meta.url).href;
   im.decode().then(()=>{const tx=new THREE.Texture(im);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.needsUpdate=true;this.bgTex=tx;this.bg.material.map=tx;this.bg.material.color.set('#ffffff');this.bg.material.needsUpdate=true;this.resize(this.vw||844,this.vh||390)}).catch(()=>{});
   this.baus=[]}
  garantir(){if(this.built)return this.ok;const p=PROPS.get('x_bau');if(!p)return false;
@@ -120,57 +120,72 @@ export class FonteView{
    sombra.position.y=-.14;sombra.scale.set(1.15,1,.62);g.add(sombra);
    const anel=new THREE.Mesh(new THREE.RingGeometry(.92,1.04,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:raro?'#c86aff':'#ffd35a',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
    anel.position.y=-.12;anel.scale.set(1.15,1,.62);g.add(anel);
-   g.scale.setScalar(.88);this.scene.add(g);
+   g.scale.setScalar(this.bauS);this.scene.add(g);
    this.baus.push({g,piv,mat,glow,sombra,anel,raro,x:0,fase:i*1.37})}
   this.built=true;this.ok=true;this.reset();if(this.vw)this.resize(this.vw,this.vh);return true}
  enter(){this.garantir();this.reset()}
  leave(){if(this.ab)this.pular()}
- reset(){this.ab=null;this.luz.intensity=0;for(const b of this.baus){b.g.visible=true;b.piv.rotation.x=0;b.glow.material.opacity=0;b.mat.userData.u.uFlash.value=0;b.g.scale.setScalar(.88);b.g.position.y=.82;b.g.rotation.set(0,0,0)}}
+ reset(){this.ab=null;this.luz.intensity=0;for(const b of this.baus){b.g.visible=true;b.piv.rotation.x=0;b.glow.material.opacity=0;b.mat.userData.u.uFlash.value=0;b.g.scale.setScalar(this.bauS);b.g.position.set(b.x,this.bauY,0);b.g.rotation.set(0,0,0)}}
  resize(w,h){this.vw=w;this.vh=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
   const dist=7.5,tanV=Math.tan(this.camera.fov*Math.PI/360),tanH=tanV*w/h;
-  // centros das colunas do grid .baus (min(780px,92%), gap 18) em fração da largura
-  const gw=Math.min(780,w*.92),col=(gw-54)/4,x0=(w-gw)/2;
-  this.baus.forEach((b,i)=>{const fx=(x0+col*(i+.5)+18*i)/w;b.x=(fx*2-1)*tanH*dist;b.g.position.x=b.x});
-  // centro vertical do baú alinhado ao centro do espaço do grid (top 104 + 54; telas baixas 88+39)
-  const cy=h<=360?127:158,ndcY=1-2*cy/h,centroY=.82+.88*1.439/2;
-  this.camY=centroY-ndcY*tanV*dist;this.dist=dist;
+  // Grid .baus (CSS espelha estas contas): largura min(1180px,92%), gap 18;
+  // topo clamp(104,21% da altura,200) e espaço do baú clamp(108,23%,230);
+  // telas baixas (<=360): topo 88, espaço 78.
+  const gw=Math.min(1180,w*.92),col=(gw-54)/4,x0=(w-gw)/2;
+  const baixo=h<=360,top=baixo?88:Math.min(200,Math.max(104,h*.21)),esp=baixo?78:Math.min(230,Math.max(108,h*.23)),cy=top+esp/2;
+  // Escala do baú proporcional à coluna E à altura disponível: a largura projetada
+  // (modelo 2 + profundidade ao girar + pulso da abertura ≈ 2,68×escala) nunca passa
+  // do passo entre colunas; a altura (1,439 + bob ≈ 1,72×escala) cabe no espaço.
+  // Sem isso, em janela larga/alta o baú fixo .88 estourava a coluna e sobrepunha o vizinho.
+  const px=h/(2*dist*tanV);
+  this.bauS=Math.min(.88,(col+6)/(2.68*px),esp*1.08/(1.72*px));
+  this.centroY=1.45;this.bauY=this.centroY-this.bauS*1.439/2;
+  this.baus.forEach((b,i)=>{const fx=(x0+col*(i+.5)+18*i)/w;b.x=(fx*2-1)*tanH*dist;b.g.position.x=b.x;
+   if(!this.ab){b.g.scale.setScalar(this.bauS);b.g.position.y=this.bauY}});
+  const ndcY=1-2*cy/h;
+  this.camY=this.centroY-ndcY*tanV*dist;this.dist=dist;
   // fundo cover: plano em z=-7 cobre a tela; textura recortada como background-size:cover
   const bd=dist+7,bh=2*tanV*bd*1.07,bw=bh*w/h;this.bg.scale.set(bw,bh,1);this.bg.position.y=this.camY;
   if(this.bgTex){const ia=1920/1080,sa=w/h,tx=this.bgTex;tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;
    if(sa>ia){tx.repeat.set(1,ia/sa);tx.offset.set(0,(1-ia/sa)/2)}else{tx.repeat.set(sa/ia,1);tx.offset.set((1-sa/ia)/2,0)}tx.needsUpdate=true}}
  // abertura: treme -> tampa abre com flash/partículas -> baú some em luz. Pulável.
  abrir(indices,cor='#ffd35a'){if(!this.ok)return Promise.resolve();this.reset();
-  return new Promise(done=>{this.ab={t:0,dur:indices.length>1?2.3:1.9,indices,cor,done,pop:new Set()};sfx('charge')})}
+  return new Promise(done=>{this.ab={t:0,dur:indices.length>1?2.74:2.2,indices,cor,done,pop:new Set()};sfx('charge')})}
  pular(){if(!this.ab)return;const{done}=this.ab;this.ab=null;this.luz.intensity=0;for(const b of this.baus){b.g.visible=false}done?.()}
- update(dt){this.t+=dt;const t=this.t,ab=this.ab;
+ update(dt){this.t+=dt;const t=this.t,ab=this.ab,bs=this.bauS,by=this.bauY,cy=this.centroY;
   if(ab){ab.t+=dt;const k=ab.t/ab.dur;
    ab.indices.forEach((bi,j)=>{const b=this.baus[bi];if(!b)return;const lt=Math.max(0,ab.t-j*.18); // tempo local (10x escalonado)
-    const treme=Math.min(1,lt/.55),abre=Math.max(0,Math.min(1,(lt-.55)/.45)),some=Math.max(0,Math.min(1,(lt-1.35)/.45));
-    if(lt<.55){const a=.02+.09*treme;b.g.position.x=b.x+(Math.random()-.5)*a;b.g.position.y=.82+Math.abs(Math.sin(lt*26))*.05*treme;b.g.rotation.z=(Math.random()-.5)*.14*treme;b.g.rotation.y=Math.sin(lt*20)*.1*treme;
-     if(Math.random()<dt*22)this.fx.part(b.x+(Math.random()-.5)*1.6,1.5+Math.random()*.6,.6,{c:ab.cor,vy:1.2,l:.6,s:.2})}
+    // timeline 1x ≈2,2s: treme 0–.75 -> tampa abre .75–1,30 -> luz/partículas -> some 1,75–2,20
+    const treme=Math.min(1,lt/.75),abre=Math.max(0,Math.min(1,(lt-.75)/.55)),some=Math.max(0,Math.min(1,(lt-1.75)/.45));
+    if(lt<.75){const a=(.04+.17*treme)*bs;b.g.position.x=b.x+(Math.random()-.5)*a;b.g.position.y=by+Math.abs(Math.sin(lt*24))*.1*bs*treme;b.g.rotation.z=(Math.random()-.5)*.17*treme;b.g.rotation.y=Math.sin(lt*18)*.15*treme;
+     if(Math.random()<dt*30)this.fx.part(b.x+(Math.random()-.5)*1.8*bs,cy+bs*(.3+Math.random()*.7),.6,{c:ab.cor,vy:1.3,l:.7,s:.22})}
     else{b.g.position.x=b.x;b.g.rotation.z=0;
      const e=1-Math.pow(1-abre,3),back=e+Math.sin(Math.min(1,abre)*Math.PI)*.12;
      b.piv.rotation.x=-1.85*back;b.glow.material.opacity=.95*abre*(1-some);
-     b.g.position.y=.82+Math.sin(Math.min(1,abre)*Math.PI)*.34-some*.5;
-     b.g.rotation.y=Math.sin(Math.min(1,abre)*Math.PI)*.22;
-     b.g.scale.setScalar(.88*(1+.14*Math.sin(Math.min(1,abre)*Math.PI))*(1-some*.92));
+     b.g.position.y=by+Math.sin(Math.min(1,abre)*Math.PI)*.42*bs-some*.55*bs;
+     b.g.rotation.y=Math.sin(Math.min(1,abre)*Math.PI)*.24;
+     b.g.scale.setScalar(bs*(1+.14*Math.sin(Math.min(1,abre)*Math.PI))*(1-some*.92));
      b.mat.userData.u.uFlash.value=Math.max(0,Math.sin(Math.min(1,abre)*Math.PI))*.55+some*.6;
      if(abre>0&&!ab.pop.has(bi)){ab.pop.add(bi);sfx('boom');sfx('brk');
-      this.luz.position.set(b.x,2.1,2.2);this.luz.color.set(ab.cor);
-      this.fx.burst(b.x,1.75,.5,[ab.cor,'#ffd35a','#fff6d8'],46,4.6,{up:3.4,g:6,s:.3});
-      this.fx.pillar(b.x,0,.85,5.5,ab.cor,.8);this.fx.ring(b.x,0,1.7,ab.cor,.65,.68);
-      this.fx.orb(b.x,1.8,.5,1.5,ab.cor,.5)}
-     if(abre>0&&some<1&&Math.random()<dt*46)this.fx.part(b.x+(Math.random()-.5)*1.3,1.6,.45,{c:Math.random()<.5?ab.cor:'#ffd35a',vy:2.2+Math.random()*1.8,vx:(Math.random()-.5)*1.6,g:4.5,l:.85,s:.26});
+      this.luz.position.set(b.x,cy+bs*.8,2.2);this.luz.color.set(ab.cor);
+      this.fx.burst(b.x,cy+bs*.45,.5,[ab.cor,'#ffd35a','#fff6d8'],52,4.8,{up:3.6,g:6,s:.32});
+      this.fx.pillar(b.x,0,.85*bs,5.5*bs+1.2,ab.cor,.9);this.fx.ring(b.x,0,1.9*bs,ab.cor,.7,by-.1*bs);
+      this.fx.orb(b.x,cy+bs*.5,.5,1.6*bs,ab.cor,.55)}
+     if(abre>0&&some<1&&Math.random()<dt*55)this.fx.part(b.x+(Math.random()-.5)*1.5*bs,cy+bs*.4,.45,{c:Math.random()<.5?ab.cor:'#ffd35a',vy:2.4+Math.random()*1.9,vx:(Math.random()-.5)*1.7,g:4.5,l:.9,s:.28});
      if(some>=1)b.g.visible=false}});
    this.luz.intensity=ab.pop.size?26*(1-k)+6:0;
    if(k>=1){const{done}=ab;this.ab=null;this.luz.intensity=0;done?.()}}
-  if(ab)for(const b of this.baus)if(!ab.indices.includes(this.baus.indexOf(b))){b.g.position.set(b.x,.82+Math.sin(t*1.7+b.fase)*.075,0);b.g.rotation.y=Math.sin(t*.85+b.fase)*.34}
-  else for(const b of this.baus){const bob=Math.sin(t*1.7+b.fase)*.075;
-   b.g.position.set(b.x,.82+bob,0);b.g.rotation.y=Math.sin(t*.85+b.fase)*.34;b.g.rotation.z=Math.sin(t*1.3+b.fase)*.025;
-   b.sombra.material.opacity=.34-bob*.9;b.sombra.scale.set(1.15-bob*.5,1,.62-bob*.3);
-   b.anel.material.opacity=(b.raro?.62:.42)+Math.sin(t*2.6+b.fase)*.18;
-   if(Math.random()<dt*(b.raro?7:3.2))this.fx.part(b.x+(Math.random()-.5)*1.7,.9+Math.random()*1.1,.55,{c:b.raro?'#e6b8ff':'#ffd35a',vy:.55,l:1.1,s:.16,a:.9})}
-  this.camera.position.set(Math.sin(t*.24)*.22,(this.camY??1.1)+Math.sin(t*.4)*.05,this.dist||7.5);
+  // idle bem visível: bob de ±16% da escala, balanço de ±0,5 rad, pulso e partículas subindo
+  const idle=b=>{const bob=Math.sin(t*2.3+b.fase)*.16*bs;
+   b.g.position.set(b.x,by+bob,0);b.g.rotation.y=Math.sin(t*1.25+b.fase)*.5;b.g.rotation.z=Math.sin(t*1.7+b.fase)*.045;
+   b.g.scale.setScalar(bs*(1+Math.sin(t*2.3+b.fase+1.1)*.028));
+   b.sombra.material.opacity=.34-bob/bs*.55;b.sombra.scale.set(1.15-bob/bs*.35,1,.62-bob/bs*.2);
+   b.anel.material.opacity=(b.raro?.7:.5)+Math.sin(t*3.1+b.fase)*.24;
+   b.glow.material.opacity=.1+Math.max(0,Math.sin(t*2.3+b.fase))*.1;
+   if(Math.random()<dt*(b.raro?15:8))this.fx.part(b.x+(Math.random()-.5)*1.9*bs,by+bs*(.25+Math.random()*1.15),.55,{c:b.raro?'#e6b8ff':'#ffd35a',vy:.85,l:1.35,s:.22,a:.95})};
+  if(ab)for(const b of this.baus)if(!ab.indices.includes(this.baus.indexOf(b)))idle(b);
+  else for(const b of this.baus)idle(b);
+  this.camera.position.set(Math.sin(t*.24)*.08,(this.camY??1.1)+Math.sin(t*.4)*.03,this.dist||7.5);
   this.camera.lookAt(0,this.camY??1.1,0);this.fx.update(dt,ptH())}
 }
 
@@ -180,8 +195,10 @@ export class BattleView{
   // véu escuro: apaga o cenário enquanto alguém conjura
   this.dark=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{a:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float a;varying vec2 v;void main(){gl_FragColor=vec4(.02,.015,.07,a*(.8+.2*dot(v,v)));}'}));this.dark.frustumCulled=false;this.dark.renderOrder=3;this.dark.visible=false;this.scene.add(this.dark);
   this.ret=new THREE.Mesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:TEX.rune,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));this.ret.renderOrder=6;this.ret.visible=false;this.scene.add(this.ret);
-  this.fx.ambient(w.T.pcol,[9,5,20],world==2?3:1.4);this.m=new Map();this.acc=0;this.shake=0;this.slow=0;this.zoom=0;this.fc=new V();this.look=new V(0,0,.55);this.spd=1;this.paused=false;this.intro=1.1;this.bz=0;for(const u of sim.units)if(!u.side)this.add(u)}
- resize(w,h){this.camera.aspect=w/h;const f=Math.tan(15*Math.PI/180);this.dist=Math.max(15.2,Math.min(30,6.9/(f*(w/h))));this.camera.updateProjectionMatrix()}
+  this.fx.ambient(w.T.pcol,[9,5,20],world==2?3:1.4);this.m=new Map();this.acc=0;this.shake=0;this.slow=0;this.zoom=0;this.fc=new V();this.look=new V(.2,.45,0);this.spd=1;this.paused=false;this.intro=1.1;this.bz=0;for(const u of sim.units)if(!u.side)this.add(u)}
+ resize(w,h){this.camera.aspect=w/h;const f=Math.tan(15*Math.PI/180);
+  // câmera mais longe: campo inteiro (z -5,7..5,2) com respiro; distância pela proporção
+  this.dist=Math.max(20.5,Math.min(27,12.2/(f*(w/h))));this.camera.updateProjectionMatrix()}
  leave(){this.dead=true;this.m.forEach(o=>o.c.dispose());free(this.scene);this.hud.clear()}
  add(u){const c=new Char(u.def,{skin:u.spec.skin});const g=c.root;if(u.boss&&u.boss<1)g.scale.multiplyScalar(1.5),c.height*=1.5;else if(u.spec.elite)g.scale.multiplyScalar(1.22),c.height*=1.22;const s=1.12;g.scale.multiplyScalar(s);c.height*=s;g.position.set(u.x,0,u.z);g.rotation.y=u.face;this.scene.add(g);const col=ELEMS[u.el].c;
   const b=new THREE.Mesh(new THREE.RingGeometry(u.rad*.95,u.rad*1.15,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:u.side?'#ff5a4a':'#5ae0c8',transparent:true,opacity:.55,depthWrite:false}));b.position.set(u.x,.07,u.z);this.scene.add(b);const o={u,c,b,col};this.m.set(u.id,o);this.hud.add(o);return o}
@@ -234,7 +251,10 @@ export class BattleView{
   for(let i=0;i<this.loot.length;i++){const l=this.loot[i],p=l.g.position;l.t+=dt;if(l.t<0)continue;const q=Math.min(1,l.t/.5);if(l.go===undefined||l.go>0){p.x+=(l.x-p.x)*Math.min(1,dt*9);p.z+=(l.z-p.z)*Math.min(1,dt*9);p.y=q<1?Math.sin(q*Math.PI)*1.5:Math.abs(Math.sin(Math.min(1,(l.t-.5)/.22)*Math.PI))*.22*(l.t<.72);l.g.scale.setScalar(.35+.65*q)}if(l.go!==undefined){l.go-=dt;if(l.go<=0){if(!l.op){l.op=1;l.ot=0;sfx('coin');this.fx.burst(p.x,.7,p.z,['#ffd35a','#fff','#8affea'],20,3.4,{up:4,g:7});this.fx.flash({x:p.x,y:.8,z:p.z},1.6,'#ffe08a',.3);tmp.set(p.x,.8,p.z).project(this.camera);this.hud.chest((tmp.x*.5+.5)*E.w,(-tmp.y*.5+.5)*E.h)}l.ot+=dt;l.g.lid.rotation.x=-1.9*Math.min(1,l.ot*7);if(l.ot>.45)l.g.scale.setScalar(Math.max(.01,1-(l.ot-.45)*4));if(l.ot>.7){free(l.g);this.scene.remove(l.g);this.loot.splice(i--,1)}}}}
   this.fx.update(C0?dt*this.spd:frozen?dt*.35:g||.0001,ptH());
   // câmera isométrica com foco nas habilidades
-  this.zoom=Math.max(0,this.zoom-dt*1.5);const z=this.zoom>.4?1:this.zoom/.4,ee=z*z*(3-2*z);this.shake=Math.max(0,this.shake-dt*.55);this.bz+=((S0.units.some(u=>u.boss>=1&&!u.dead)?1:0)-this.bz)*dt*2;const it=Math.max(0,this.intro)/1.1,D=this.dist*(1-.13*ee+it*.22+this.bz*.05),l=tmp.set(.35,.55,.1-this.bz*.5).lerp(this.fc,ee*.5),s=this.shake;this.look.lerp(l,Math.min(1,dt*7));
-  const yaw=1.4-it*.5;this.camera.position.set(this.look.x+Math.sin(yaw)*D*.86+(Math.random()-.5)*s*2,this.look.y+D*.5+(Math.random()-.5)*s*2,this.look.z+Math.cos(yaw)*D*.86);this.camera.lookAt(this.look);this.camera.updateMatrixWorld();this.hud.frame(this,dt);
+  this.zoom=Math.max(0,this.zoom-dt*1.5);const z=this.zoom>.4?1:this.zoom/.4,ee=z*z*(3-2*z);this.shake=Math.max(0,this.shake-dt*.55);this.bz+=((S0.units.some(u=>u.boss>=1&&!u.dead)?1:0)-this.bz)*dt*2;const it=Math.max(0,this.intro)/1.1;
+  // ângulo baixo (altura .33 da distância ≈21°, antes .5 ≈30°) e longe; ult aproxima
+  // forte (D×.66) e mira no conjurador a partir do novo enquadramento
+  const D=this.dist*(1-.34*ee+it*.16+this.bz*.04),l=tmp.set(.2,.45,-this.bz*.5).lerp(this.fc,ee*.68),s=this.shake;this.look.lerp(l,Math.min(1,dt*7));
+  const yaw=1.38-it*.35,hf=.33+.1*ee;this.camera.position.set(this.look.x+Math.sin(yaw)*D*.86+(Math.random()-.5)*s*2,this.look.y+D*hf+(Math.random()-.5)*s*2,this.look.z+Math.cos(yaw)*D*.86);this.camera.lookAt(this.look);this.camera.updateMatrixWorld();this.hud.frame(this,dt);
   if(this.endT>0){this.endT-=dt;if(this.endT<=0)this.onEnd?.(S0)}}
 }
